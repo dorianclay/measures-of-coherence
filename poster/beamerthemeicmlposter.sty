@@ -1,0 +1,131 @@
+% beamerthemeicmlposter.sty -- a plain, high-contrast theme for a conference poster.
+% Colors and fonts live here; content lives in poster.tex.
+
+\mode<presentation>
+
+\usepackage{xcolor}
+\usepackage{tikz}
+
+% ---- Palette -------------------------------------------------------------
+\definecolor{posterbg}{HTML}{FFFFFF}
+\definecolor{posterfg}{HTML}{1A1A1A}
+\definecolor{accent}{HTML}{0B4F8A}      % headings, header band
+\definecolor{accentlight}{HTML}{E8F0F8} % block body tint
+\definecolor{alert}{HTML}{B3261E}       % \stress{} and the takeaway box
+\definecolor{muted}{HTML}{5F6368}
+
+\setbeamercolor{background canvas}{bg=posterbg}
+\setbeamercolor{normal text}{fg=posterfg, bg=posterbg}
+\setbeamercolor{structure}{fg=accent}
+% Org's beamer export turns *bold* into \alert{}, so \alert is plain bold here;
+% \stress{} is the red highlight.
+\setbeamercolor{alerted text}{fg=posterfg}
+\setbeamerfont{alerted text}{series=\bfseries}
+\newcommand{\stress}[1]{{\color{alert}#1}}
+\setbeamercolor{block title}{fg=white, bg=accent}
+\setbeamercolor{block body}{fg=posterfg, bg=accentlight}
+\setbeamercolor{block title alerted}{fg=white, bg=alert}
+\setbeamercolor{block body alerted}{fg=posterfg, bg=alert!8}
+\setbeamercolor{headline}{fg=white, bg=accent}
+\setbeamercolor{caption name}{fg=accent}
+
+% ---- Fonts ---------------------------------------------------------------
+% Libertinus (ships with TeX Live), as in the research-statement style:
+% Serif with semibold bold and lining (not old-style) figures; Libertinus Math
+% to match.
+% Needs LuaLaTeX (or XeLaTeX).
+\usefonttheme{professionalfonts}
+\usefonttheme{serif}
+\RequirePackage{fontspec}
+\RequirePackage{unicode-math}
+\setmainfont{LibertinusSerif}[
+  Extension=.otf, UprightFont=*-Regular, ItalicFont=*-Italic,
+  BoldFont=*-Semibold, BoldItalicFont=*-SemiboldItalic]
+\setsansfont{LibertinusSans}[
+  Extension=.otf, UprightFont=*-Regular, ItalicFont=*-Italic, BoldFont=*-Bold]
+\setmonofont{LibertinusMono}[Extension=.otf, UprightFont=*-Regular, Scale=MatchLowercase]
+\setmathfont{LibertinusMath-Regular.otf}
+\setbeamerfont{headline title}{size=\veryHuge, series=\bfseries}
+\setbeamerfont{headline author}{size=\Large}
+\setbeamerfont{headline institute}{size=\large}
+\setbeamerfont{block title}{size=\Large, series=\bfseries}
+\setbeamerfont{caption}{size=\small}
+
+% ---- Items and captions --------------------------------------------------
+\setbeamertemplate{navigation symbols}{}
+\setbeamersize{text margin left=0pt, text margin right=0pt} % columns span the full paper width
+\setbeamertemplate{itemize items}[circle]
+\setbeamertemplate{enumerate items}[default]
+\setbeamertemplate{caption}[numbered]
+\setbeamertemplate{caption label separator}{.\ }
+\setbeamertemplate{bibliography item}{{\color{accent}\insertbiblabel}} % numbered references: [1], [2], ...
+% Citation numbers ([1, 2] in the text) in the accent color. Done in biblatex,
+% since beamer's hyperref ignores colorlinks set after it loads; at the start of
+% the document, because Org loads biblatex after the theme.
+\AtBeginDocument{\@ifpackageloaded{biblatex}{\DeclareFieldFormat{labelnumber}{{\color{accent}#1}}}{}}
+
+% ---- Blocks --------------------------------------------------------------
+\setbeamertemplate{block begin}{%
+  \vskip0.6ex
+  \begin{beamercolorbox}[wd=\linewidth, leftskip=0.6cm, rightskip=0.6cm, sep=0.35cm]{block title}%
+    \usebeamerfont*{block title}\rightskip=0.6cm plus 1fil\strut\insertblocktitle\strut
+  \end{beamercolorbox}%
+  \vskip-0.2ex
+  \begin{beamercolorbox}[wd=\linewidth, leftskip=0.6cm, rightskip=0.6cm, sep=0.4cm, vmode]{block body}%
+    \usebeamerfont{block body}\setlength{\parskip}{0.5ex}%
+}
+\setbeamertemplate{block end}{%
+  \end{beamercolorbox}\vskip1.2ex
+}
+\setbeamertemplate{block alerted begin}{%
+  \vskip0.6ex
+  \begin{beamercolorbox}[wd=\linewidth, leftskip=0.6cm, rightskip=0.6cm, sep=0.35cm]{block title alerted}%
+    \usebeamerfont*{block title}\rightskip=0.6cm plus 1fil\strut\insertblocktitle\strut
+  \end{beamercolorbox}%
+  \vskip-0.2ex
+  \begin{beamercolorbox}[wd=\linewidth, leftskip=0.6cm, rightskip=0.6cm, sep=0.4cm, vmode]{block body alerted}%
+    \usebeamerfont{block body}\setlength{\parskip}{0.5ex}%
+}
+\setbeamertemplate{block alerted end}{%
+  \end{beamercolorbox}\vskip1.2ex
+}
+
+% ---- Prompt box ----------------------------------------------------------
+% A white box of typewriter text, for quoting a prompt inside a block.
+% Org: #+begin_promptbox ... #+end_promptbox
+% Block bodies pad their text by 0.6cm (leftskip/rightskip) + 0.4cm (sep) per
+% side without shrinking \linewidth, so the box subtracts 2cm itself.
+\newsavebox{\promptbox@box}
+\newenvironment{promptbox}{%
+  \par\smallskip\noindent
+  \begin{lrbox}{\promptbox@box}%
+  \begin{minipage}{\dimexpr\linewidth-2cm-2\fboxsep\relax}%
+  \footnotesize\ttfamily\setlength{\parskip}{0.4ex}%
+  \setbeamertemplate{itemize items}{-}%
+}{%
+  \end{minipage}\end{lrbox}%
+  \colorbox{white}{\usebox{\promptbox@box}}\par
+}
+
+% ---- Header band ---------------------------------------------------------
+% \posterlogoleft / \posterlogoright hold logos (empty by default).
+\newcommand{\posterlogoleft}{}
+\newcommand{\posterlogoright}{}
+\setbeamertemplate{headline}{%
+  \leavevmode
+  \begin{beamercolorbox}[wd=\paperwidth, sep=1.2cm]{headline}%
+    \begin{columns}[c]
+      \begin{column}{0.1\paperwidth}\centering\posterlogoleft\end{column}
+      \begin{column}{0.72\paperwidth}\centering
+        {\usebeamerfont{headline title}\inserttitle\par}
+        \vskip1ex
+        {\usebeamerfont{headline author}\insertauthor\par}
+        \vskip0.4ex
+        {\usebeamerfont{headline institute}\insertinstitute\par}
+      \end{column}
+      \begin{column}{0.1\paperwidth}\centering\posterlogoright\end{column}
+    \end{columns}
+  \end{beamercolorbox}%
+}
+
+\mode<all>
