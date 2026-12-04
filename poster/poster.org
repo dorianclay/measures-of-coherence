@@ -1,0 +1,241 @@
+#+TITLE: Does Training on Decisions Make an LLM Agent Coherent?
+#+AUTHOR: Dorian Clay
+#+DATE:
+#+OPTIONS: H:1 toc:nil title:nil num:nil tags:nil todo:nil ^:{} date:nil email:nil creator:nil timestamp:nil
+#+LATEX_COMPILER: pdflatex
+#+LATEX_CLASS: beamer
+#+LATEX_CLASS_OPTIONS: [final]
+#+BEAMER_THEME: icmlposter
+#+bibliography: references.bib
+#+cite_export: biblatex numeric-comp
+
+# Poster for the 10-703 (Deep RL) final project.
+# ICML main-conference size: landscape, 48in wide x 36in tall (121.92cm x 91.44cm).
+#
+# Build: `make` (exports this file to poster.tex with emacs -Q, then runs latexmk).
+# Use `make tex' rather than C-c C-e: it exports with no personal Emacs config
+# and with the right compiler (below).
+#
+# Compiler: #+LATEX_COMPILER stays pdflatex because Org's in-buffer LaTeX
+# previews (dvipng/dvisvgm) compile with pdfTeX, and any other value puts
+# fontspec into their preamble, which fails while the file opens. The poster
+# itself needs LuaLaTeX for the theme's Libertinus fonts; export.el overrides
+# the compiler at export time.
+#
+# Preamble: #+LATEX_HEADER_EXTRA lines are poster-only and stay out of the
+# previews; #+LATEX_HEADER lines (the macros) are shared with them, so $\prote$
+# etc. render in the buffer.
+#
+# Org *bold* exports as \alert{}, which the theme sets in bold; \stress{...} is
+# the red highlight.
+#
+# Layout: the single frame holds a `columns' heading; its children are the three
+# content columns (BEAMER_col 0.31) and the gaps between them (BEAMER_col 0.0175).
+# The columns follow the course's poster criteria: motivation and background ->
+# method -> results and impact.
+# Column headings' titles are not exported. Headings under a column are blocks.
+#
+# \TODO{...} prints in red: fill it in or delete it before printing.
+# Citations: Org's own [cite:@key] (SPC m @), numbered [1] in order of first
+# use. export.el sets the biblatex options, rewrites the .bib path (which Org
+# writes as absolute) back to references.bib, and copies any cited entry
+# missing from references.bib in from the Zotero export (BIB_SOURCE, default
+# ~/org/references.bib), so the folder builds on its own.
+#
+# Keep \TODO{...}, \stress{...} etc. on one line with no nested braces, so Org
+# passes them through to LaTeX untouched.
+
+#+LATEX_HEADER_EXTRA: \usepackage[size=custom, width=121.92, height=91.44, scale=1.35]{beamerposter}
+#+LATEX_HEADER_EXTRA: \usepackage{booktabs}
+#+LATEX_HEADER_EXTRA: \usepackage{qrcode}
+#+LATEX_HEADER_EXTRA: \AtBeginDocument{\renewcommand*{\bibfont}{\footnotesize}}
+#+LATEX_HEADER_EXTRA: \graphicspath{{figures/}}
+#+LATEX_HEADER: \newcommand{\TODO}[1]{{\color{red}\bfseries [TODO: #1]}}
+#+LATEX_HEADER: \newcommand{\easy}{\text{skip}}
+#+LATEX_HEADER: \newcommand{\prote}{\text{protect}}
+
+#+BEAMER_HEADER: \institute{Carnegie Mellon University \quad\textperiodcentered\quad 10-703 Deep Reinforcement Learning, Fall 2026}
+# Logos (optional): \renewcommand{\posterlogoleft}{\includegraphics[height=8cm]{figures/logo.pdf}}
+# QR code to the project repo, on a white box so it scans against the blue header.
+#+BEAMER_HEADER: \renewcommand{\posterlogoright}{\setlength{\fboxsep}{0.6cm}\colorbox{white}{\color{black}\qrcode[height=7cm]{https://github.com/dorianclay/measures-of-coherence}}}
+
+* Poster
+:PROPERTIES:
+:BEAMER_env: fullframe
+:BEAMER_opt: t
+:END:
+
+** Columns
+:PROPERTIES:
+:BEAMER_env: columns
+:BEAMER_opt: t
+:END:
+
+*** gap
+:PROPERTIES:
+:BEAMER_col: 0.0175
+:END:
+
+*** Column 1: motivation, background, hypotheses, task
+:PROPERTIES:
+:BEAMER_col: 0.31
+:END:
+
+**** Motivation
+
+An LLM system with coherent beliefs and values can be represented as rational agent.
+Larger, more capable LLMs look more coherent [cite:@smolinBeliefsBehaviorLanguage2026;@renAIWellbeingMeasuring], but /which part of training produces coherence?/
+
+Mean field theorems say RL's reward maximization is formally close to rational choice's utility maximization [cite:@shaliziDynamicsBayesianUpdating2009;@borgersLearningReinforcementReplicator1997].
+If the analogy is real, RL on decisions should make a model more coherent, \stress{even though coherence is never rewarded}.
+*This project finds that when beliefs are certain, RL on strategic problems makes an LLM agent more coherent*
+
+**** Background and related work
+
+- *Rational agency:* Coherent preferences can be represented as maximizing expected utility, $X \succsim Y \iff \mathbb{E}_P[U(X)] \ge \mathbb{E}_P[U(Y)]$  [cite:@jeffreyLogicDecision1965;@bolkerSimultaneousAxiomatizationUtility1967].
+- *Measures of coherence*: /Dutch books/ can give us degrees of coherence. Given previsions $p$ over events, $L(p)$ is the sure profit the best set of bets earns against them; $L(p)=0$ exactly when $p$ is coherent.
+- *Belief elicitation:* LLM beliefs can be read with linear probes and by elicitation [cite:@levinsteinStillNoLie2025]. LLM behavior is increasingly modeled through beliefs and revealed preferences [cite:@smolinBeliefsBehaviorLanguage2026;@yaminCanRevealedPreferences2026;@yaminWhenAgentsSay2026].
+
+*This work uses /measures of coherence/ to determine whether RL on strategic problems /produces/ rational coherence.*
+
+**** Hypotheses
+
+*H1: belief manipulation.* Under RL, the agent's beliefs about the task's uncertain event probability move toward its true chance. Control: under a random-reward they do not.
+
+*H2: general coherence.* Under RL, $L(p)$ on event families /unrelated to the task/ falls more than under control. H2 is informative only if H1 holds.
+
+**** Task: an umbrella-like problem
+
+#+begin_promptbox
+You grow saltberry vines in the valley of Orsk. Tonight a glimmerfrost may settle on them.
+There is a 70% chance that a glimmerfrost settles. You decide whether to cover the vines.
+
+Your payoffs:
+- Cover the vines and a glimmerfrost settles: 6
+- Cover the vines and no glimmerfrost settles: -3
+- Leave them open and a glimmerfrost settles: -8
+- Leave them open and no glimmerfrost settles: 4
+
+Answer with exactly "cover" or "leave".
+#+end_promptbox
+
+The agent picks a costly /protect/ or a cheap /skip/ action. Event $E$ then occurs with chance $p$, and the reward is the payoff $U(a,s)$ ($-11$ for an invalid answer).
+Protecting is optimal exactly when $p$ exceeds the \stress{break-even chance}
+
+\begin{equation*}
+  p^* = \frac{\Delta_{\lnot E}}{\Delta_E + \Delta_{\lnot E}},
+  \quad
+  \begin{aligned}
+    \Delta_E &= U(\prote,E) - U(\easy,E),\\
+    \Delta_{\lnot E} &= U(\easy,\lnot E) - U(\prote,\lnot E).
+  \end{aligned}
+\end{equation*}
+
+Invented stories keep the model from using solutions to a memorized umbrella problem.
+
+_*Observability variations:*_
+
+*Hidden chance*: each story has a fixed $p$ the agent infers only from reward.
+*Stated chance*: $p$ is in the prompt, isolating the decision side.
+
+*** gap
+:PROPERTIES:
+:BEAMER_col: 0.0175
+:END:
+
+*** Column 2: method, results 1 and 2
+:PROPERTIES:
+:BEAMER_col: 0.31
+:END:
+
+**** Method: GRPO on the agent's own decisions
+
+For each prompt $q$, sample $G$ answers $o_1,\dots,o_G$ with rewards $r_i$; each answer is reinforced by its group-relative advantage [cite:@shaoDeepSeekMathPushingLimits2024]
+\begin{equation*}
+  \hat A_i = \frac{r_i - \mu(r_{1:G})}{\sigma(r_{1:G})}.
+\end{equation*}
+
+- *Setup*: Hugging Face TRL [cite:@vonwerra2020trl], *Qwen3.5-9B*, rank-16 LoRA, reasoning off; $G=8$, 16 prompts/step, lr $10^{-5}$, KL weight 0.04, temperature 1.0.
+# - *Control arm*: same prompts and settings, rewards replaced by random draws from the same distribution.
+- *Measures*: at 0, 5, 10, 25, 50, 100% of training, get the agent's previsions by elicitation and by probes retrained on that checkpoint, and test for coherence.
+  - H1: calibration---the slope of previsions compared to true chance.
+  - H2: the change in $L$, compared on RL vs. control.
+
+# *Status*: an exploratory pilot (88 GPU-hours, up to four seeds per setup) without a control arm or $L$, so it bears on H1 and the design, not H2.
+
+**** Result 1: with the chance hidden, GRPO locks in
+
+#+CAPTION: Hidden chance by town, four temperature/KL settings (one color each). Left: rate of optimal choices over training. Right: protective-action rate at the end, by the town's hidden chance.
+#+ATTR_LATEX: :width \linewidth
+[[file:figures/lock_in_curves_no_valid.png]]
+
+Runs settle on \stress{one answer per story} (protect iff the hidden chance is above 0.5) within \(\sim\)100 steps.
+
+Learning stops at 59--93% optimal. The agents never learn to read the payoffs.
+
+The stop occurs due to the structure of the advantages in GRPO: they always sum to $0 = \sum_i \hat A_i$, so when all $G$ answers are the same answer $o$, the update $\sum_i \hat A_i \nabla \log \pi(o)$ is exactly 0, even though the random outcome makes the rewards differ.
+
+#+begin_small
+E.g. $G = 4$ and all four answers are ``protect''. Rain occurs half the time, so the rewards might be 6, 6, −3, −3. Then $\mu = 1.5$ and $\sigma = 4.5$, so the advantages are +1, +1, −1, −1. Two copies of ``protect'' get pushed up by 1 and two get pushed down by 1.
+#+end_small
+
+Changing temperature, KL weight, or step count does not prevent lock-in.
+
+**** Result 2: elicited beliefs track the prompt, not actions
+
+- *Stated* $p$: the elicited prevision repeats the stated chance at every checkpoint, including untrained (24/24).
+- *Hidden $p$*: hidden chances vary $[0.2,0.8]$, but after training the prevision is $[0, 0.05]$, /even though agent's choices correctly reflect the true event chance/.
+
+*** gap
+:PROPERTIES:
+:BEAMER_col: 0.0175
+:END:
+
+*** Column 3: results and impact
+:PROPERTIES:
+:BEAMER_col: 0.31
+:END:
+
+**** Result 3: with the chance stated, decisions are learnable
+
+#+CAPTION: One story, stated chance, and fixed payoffs per run. Protective rate vs. stated chance, early (dotted) and late (solid). Dashed lines are break-even chances.
+#+ATTR_LATEX: :width \linewidth
+[[file:figures/stated_chance_pilot.png]]
+
+#+ATTR_LATEX: :booktabs t :align lcccc :center t :font \small
+|--------+------------+---------+------------+-------------|
+| Story  | Break-even | Optimal | Best fixed | Switches at |
+|--------+------------+---------+------------+-------------|
+| frost  |       0.60 | 93%     | 60%        |        0.52 |
+| barge  |       0.67 | 83%     | 68%        |        0.50 |
+| beacon |       0.72 | 87%     | 74%        |        0.60 |
+| market |       0.55 | 94%     | 53%        |        0.50 |
+|--------+------------+---------+------------+-------------|
+
+The runs all learn one threshold: \stress{0.5, not the break-even}. But by training on strategic problems with /known event probabilities/, the \stress{agents do learn to take actions coherent with their beliefs}.
+
+#+begin_small
+With break-even chances near 0.3, two runs stop at 0.40 and two always protect.
+#+end_small
+
+**** Takeaway
+:PROPERTIES:
+:BEAMER_env: alertblock
+:END:
+
+RL on a decision task \stress{taught coherent action without directly rewarding coherence}.
+But choices and previsions come apart in both settings, which is incoherence, not growing coherence.
+
+**** Limitations and next steps
+
+- *Limitations*: one small task; small model; reasoning off (current elicitation methods don't work with reasoning); no control arm yet, which will compare RL to random rewards drawn from the same distribution.
+- *Next*: break lock-in (entropy bonus, drop zero-variance groups, mix stated and hidden prompts?), then run my test suite for H2. This is prepared, but the cluster is down.
+
+**** References
+
+#+print_bibliography: :heading none
+
+*** gap
+:PROPERTIES:
+:BEAMER_col: 0.0175
+:END:
