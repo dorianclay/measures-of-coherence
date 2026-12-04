@@ -7,6 +7,10 @@ Studying how to measure the coherence of agentic systems: whether an LLM's belie
 - `docs/design/experiment-recording.org`: how experiments and runs are recorded.
 - `CONTEXT.md`: the domain terms.
 
+## Poster
+
+View a poster for a WIP version of this project at [https://github.com/dorianclay/measures-of-coherence/blob/main/poster/poster.pdf](https://github.com/dorianclay/measures-of-coherence/blob/main/poster/poster.pdf).
+
 ## Setup
 
 ```sh
