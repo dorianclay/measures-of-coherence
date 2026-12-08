@@ -1,0 +1,68 @@
+{
+  "run_id": "20261208-0848-69ae",
+  "experiment": "003",
+  "note": "round 6c: per-story-stated, expected reward, seed=0, Qwen3.5-9B",
+  "command": [
+    "python",
+    "-m",
+    "coherence.train_umbrella",
+    "--model",
+    "Qwen/Qwen3.5-9B",
+    "--revision",
+    "c202236235762e1c871ad0ccb60c8ee5ba337b9a",
+    "--seed",
+    "0",
+    "--arm",
+    "rl",
+    "--steps",
+    "300",
+    "--learning-rate",
+    "1e-5",
+    "--framing",
+    "mixed",
+    "--chance",
+    "per-story-stated",
+    "--reward",
+    "expected"
+  ],
+  "cwd": "/repo",
+  "status": "running",
+  "segments": [
+    {
+      "git": {
+        "sha": "c82eaadc4465683063b1ec3091ab1bc5081a349c",
+        "dirty": false
+      },
+      "uv_lock_sha256": "5baaf7480f2007a3890b88a11fbbd285d5f0fd150f81b47fdb370d0beaf10545",
+      "host": "modal",
+      "gpus": [
+        "NVIDIA L40S"
+      ],
+      "slurm_job_id": null,
+      "modal_task_id": "ta-01M9ADD33HY2YXED00WGZMJGFR",
+      "started": "2026-12-08T08:48:03+00:00",
+      "steps": [
+        0,
+        9
+      ]
+    }
+  ],
+  "model_ref": "Qwen/Qwen3.5-9B@c202236235762e1c871ad0ccb60c8ee5ba337b9a",
+  "seed": 0,
+  "planned_steps": 300,
+  "artifacts": [
+    {
+      "path": "20261208-0848-69ae/dataset.jsonl",
+      "size": 3335259,
+      "sha256": "c5a52d31e10e979b0952543d53cef349ed9a42a33464431bdce55ee60b99c2cc"
+    },
+    {
+      "path": "20261208-0848-69ae/eval/step0",
+      "size": 173187847,
+      "sha256": "9d5a4f9793cfa3638d77d3e6ed5e6fefaeb04090e92b8768ba60c38ad30b7898",
+      "checkpoint": "eval",
+      "step": 0
+    }
+  ],
+  "step": 9
+}

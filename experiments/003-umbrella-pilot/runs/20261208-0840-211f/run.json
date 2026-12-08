@@ -25,7 +25,7 @@
     "1.0"
   ],
   "cwd": "/repo",
-  "status": "abandoned",
+  "status": "running",
   "segments": [
     {
       "git": {
@@ -45,6 +45,5 @@
         0
       ]
     }
-  ],
-  "reason": "Stopped by Claude a few minutes in, before any result: all five jobs were downloading the same model into one shared cache at once, which could corrupt it. The cache was cleared, filled once, and the jobs relaunched."
+  ]
 }

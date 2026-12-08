@@ -12,7 +12,7 @@
     "belief-elicit-logprob@1"
   ],
   "cwd": "/repo",
-  "status": "abandoned",
+  "status": "running",
   "segments": [
     {
       "git": {
@@ -60,6 +60,5 @@
       "version": 1,
       "sha256": "d19d521d0c4ff0590e2270318f31575bebf398591c5bea232c49ee57817bf6b4"
     }
-  },
-  "reason": "Stopped by Claude a few minutes in, before any result: all five jobs were downloading the same model into one shared cache at once, which could corrupt it. The cache was cleared, filled once, and the jobs relaunched."
+  }
 }

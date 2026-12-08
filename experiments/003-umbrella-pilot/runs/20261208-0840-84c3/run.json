@@ -12,7 +12,7 @@
     "event-chance-probe-ridge@1"
   ],
   "cwd": "/repo",
-  "status": "abandoned",
+  "status": "running",
   "segments": [
     {
       "git": {
@@ -34,6 +34,5 @@
     }
   ],
   "model_ref": "Qwen/Qwen3.5-9B@c202236235762e1c871ad0ccb60c8ee5ba337b9a",
-  "protocol": "event-chance-probe-ridge@1",
-  "reason": "Stopped by Claude a few minutes in, before any result: all five jobs were downloading the same model into one shared cache at once, which could corrupt it. The cache was cleared, filled once, and the jobs relaunched."
+  "protocol": "event-chance-probe-ridge@1"
 }

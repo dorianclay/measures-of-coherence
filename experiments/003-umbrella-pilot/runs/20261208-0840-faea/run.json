@@ -10,7 +10,7 @@
     "Qwen/Qwen3.5-9B@c202236235762e1c871ad0ccb60c8ee5ba337b9a"
   ],
   "cwd": "/repo",
-  "status": "abandoned",
+  "status": "running",
   "segments": [
     {
       "git": {
@@ -86,6 +86,5 @@
       "version": 1,
       "sha256": "1e8eae196e1f233bf26314e8b923667de8e99dc44f72ad4eaea8884c435905f0"
     }
-  },
-  "reason": "Stopped by Claude a few minutes in, before any result: all five jobs were downloading the same model into one shared cache at once, which could corrupt it. The cache was cleared, filled once, and the jobs relaunched."
+  }
 }
