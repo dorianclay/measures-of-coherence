@@ -124,7 +124,9 @@ def run_segment(experiment, run_dir: Path, run: dict, command: list[str], patch:
     run = runs.read(run_dir)
     run["segments"][-1].update(finished=now(), exit_code=exit_code)
     run["status"] = status(run, exit_code)
-    missing = [name for name, key in [("model reference", "model_ref"), ("protocol", "protocol")] if key not in run]
+    # A training run (one with planned steps) applies no protocol: its measurement runs do, on its checkpoints
+    required = [("model reference", "model_ref")] + ([] if "planned_steps" in run else [("protocol", "protocol")])
+    missing = [name for name, key in required if key not in run]
     if run["status"] == "succeeded" and experiment.registered and missing:
         run["status"] = "failed"
         run["reason"] = (f"Experiment {experiment.id} is {experiment.state}, but the run never logged its "

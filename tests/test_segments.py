@@ -310,3 +310,25 @@ def test_outside_slurm_a_job_deadline_in_the_environment_sets_when_time_runs_out
     monkeypatch.setenv("COHERENCE_JOB_END_TIME", str(int(time.time()) + 2 * 3600))
     assert runs.out_of_time(margin_seconds=3600) is False
     assert runs.out_of_time(margin_seconds=3 * 3600) is True
+
+
+def test_in_a_registered_experiment_a_training_run_needs_a_model_reference_but_no_protocol(tmp_path):
+    # A training run makes checkpoints; its measurement runs are the ones that apply protocols
+    repo = make_repo(tmp_path, state="REGISTERED")
+    child = child_script(tmp_path, "from coherence import runs\nruns.log(model_ref='m@1')\n" + TRAIN)
+
+    result = record(repo, "--experiment", "002", "--", sys.executable, str(child), "3", "3")
+
+    assert result.returncode == 0, result.stderr
+    assert read_run(only_run_dir(repo))["status"] == "succeeded"
+
+
+def test_in_a_registered_experiment_a_training_run_must_still_log_its_model_reference(tmp_path):
+    repo = make_repo(tmp_path, state="REGISTERED")
+    child = child_script(tmp_path, TRAIN)
+
+    result = record(repo, "--experiment", "002", "--", sys.executable, str(child), "3", "3")
+
+    assert result.returncode != 0
+    run = read_run(only_run_dir(repo))
+    assert run["status"] == "failed" and "model reference" in run["reason"] and "protocol" not in run["reason"]
