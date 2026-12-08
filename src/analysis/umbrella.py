@@ -25,7 +25,8 @@ def decisions(run: dict) -> pd.DataFrame:
         entry = json.loads(line)
         sample = samples[entry["index"]]
         rows.append({"step": entry["step"], "index": entry["index"], "town": sample.get("town"),
-                     "framing": sample.get("framing"), "p": sample["p"],
+                     "framing": sample.get("framing"), "p": sample["p"], "stated": sample.get("stated"),
+                     "break_even": umbrella.break_even(sample["utilities"]),
                      "answer": entry["answer"], "valid": entry["answer"] is not None,
                      "optimal": entry["answer"] == umbrella.optimal_action(sample), "reward": entry["reward"]})
     return pd.DataFrame(rows).assign(run_id=run["run_id"], **{k: config(run)[k] for k in ["arm", "seed"]})

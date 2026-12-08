@@ -1,6 +1,6 @@
 """Run recorded commands on Modal GPUs, as the cluster's sbatch files do.
 
-    uv run modal run --detach cloud/app.py --jobs jobs.json     # every job in the file, in parallel; waits for all
+    uv run modal run --detach cloud/app.py::main --jobs jobs.json    # every job in the file, in parallel; waits for all
     uv run modal run cloud/app.py::shell --command "nvidia-smi"  # one command, for checks (1-hour deadline)
 
 A job file is a JSON list of {"name": ..., "command": "<bash>", "hours": <deadline, at most 23.5>, "gpu": "L40S" or null}. Each job
@@ -12,6 +12,10 @@ Storage: the Modal Volume `coherence-store` is $COHERENCE_STORE (/store), shared
 /store/_records/ while the job runs and when it ends; each container starts by copying every saved record back, so
 a measurement job can name another job's eval checkpoint (<run-id>@step<N>). `cloud/pull_records.sh` brings the
 records into the local repo to commit.
+
+Weights are read offline (HF_HUB_OFFLINE=1). Download a model into the cache once before its first jobs:
+    uv run modal run cloud/app.py::shell --no-gpu --command \
+        'HF_HUB_OFFLINE=0 uv run python -c "from huggingface_hub import snapshot_download as d; d(\"<id>\", revision=\"<commit>\")"'
 
 The job's end (its timeout) is exported as COHERENCE_JOB_END_TIME, so `coherence.runs.out_of_time` stops a training
 run in time to save resume state, as on slurm.
@@ -40,7 +44,10 @@ image = (
     .apt_install("git")
     .pip_install("uv")
     .env({"UV_PROJECT_ENVIRONMENT": "/opt/venv", "UV_FROZEN": "1", "UV_NO_DEV": "1",
-          "HF_HOME": "/hf", "COHERENCE_STORE": STORE, "PYTHONUNBUFFERED": "1"})
+          "HF_HOME": "/hf", "COHERENCE_STORE": STORE, "PYTHONUNBUFFERED": "1",
+          # Jobs read weights from the hf-cache Volume and never download: concurrent downloads into one Volume
+          # could corrupt it. Fill the cache first, once (see the docstring).
+          "HF_HUB_OFFLINE": "1"})
     # Dependencies first, so a code change doesn't reinstall them
     .add_local_file(REPO / "pyproject.toml", "/deps/pyproject.toml", copy=True)
     .add_local_file(REPO / "uv.lock", "/deps/uv.lock", copy=True)
