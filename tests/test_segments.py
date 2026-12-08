@@ -299,3 +299,14 @@ def test_without_the_end_time_in_the_environment_the_deadline_comes_from_squeue(
 
     assert runs.out_of_time(margin_seconds=3600) is True
     assert runs.out_of_time(margin_seconds=600) is False
+
+
+def test_outside_slurm_a_job_deadline_in_the_environment_sets_when_time_runs_out(monkeypatch, tmp_path):
+    import time
+    from coherence import runs
+    # Modal has no slurm: its launcher exports the function's end as COHERENCE_JOB_END_TIME (epoch seconds)
+    monkeypatch.delenv("SLURM_JOB_ID", raising=False)
+    monkeypatch.delenv("SLURM_JOB_END_TIME", raising=False)
+    monkeypatch.setenv("COHERENCE_JOB_END_TIME", str(int(time.time()) + 2 * 3600))
+    assert runs.out_of_time(margin_seconds=3600) is False
+    assert runs.out_of_time(margin_seconds=3 * 3600) is True

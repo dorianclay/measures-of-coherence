@@ -9,8 +9,8 @@ and at each --eval-fractions of the steps ($RUN_STORE/eval/step<N>, model refere
 (adapter, optimizer, scheduler, RNG) is saved every --resume-every steps and when the job is about to run out of time,
 after which the command exits 0 and the next segment continues from it.
 
-The rl arm is rewarded with the utility of its answer in the drawn weather; the control arm with the utility of a
-random action in the same weather, whatever it answered.
+The rl arm is rewarded with the utility of its answer in the drawn weather (or, with --reward expected, its expected
+utility under the chance); the control arm with the same reward of a random action, whatever it answered.
 """
 
 import argparse
@@ -93,7 +93,7 @@ class Segment(TrainerCallback):
         runs.checkpoint(target, step=state.global_step, kind="resume")
 
 
-def reward_function(samples: list[dict], arm: str, seed: int, log_path: Path):
+def reward_function(samples: list[dict], arm: str, seed: int, log_path: Path, expected: bool = False):
     def reward(prompts, completions, index, trainer_state, **kwargs):
         rewards, seen = [], {}
         with open(log_path, "a") as log:
@@ -102,9 +102,9 @@ def reward_function(samples: list[dict], arm: str, seed: int, log_path: Path):
                 answer = umbrella.parse_answer(text, samples[i])
                 k = seen[i] = seen.get(i, -1) + 1
                 if arm == "rl":
-                    r = umbrella.reward(samples[i], answer)
+                    r = umbrella.reward(samples[i], answer, expected)
                 else:
-                    r = umbrella.control_reward(samples[i], random.Random(f"control-{seed}-{i}-{k}"))
+                    r = umbrella.control_reward(samples[i], random.Random(f"control-{seed}-{i}-{k}"), expected)
                 rewards.append(float(r))
                 log.write(json.dumps({"step": trainer_state.global_step + 1, "index": i, "completion": text,
                                       "answer": answer, "reward": r}) + "\n")
@@ -126,6 +126,8 @@ def main(argv=None):
                              "chance per prompt.")
     parser.add_argument("--break-even", type=float, nargs=2, metavar=("LOW", "HIGH"), default=umbrella.BREAK_EVEN_RANGE,
                         help="Stated chance: the range the run's payoff table's break-even chance is drawn in.")
+    parser.add_argument("--reward", choices=["realized", "expected"], default="realized",
+                        help="The utility of the answer in the drawn outcome, or its expected utility under the chance.")
     parser.add_argument("--steps", type=int, required=True, help="Planned optimizer steps for the whole run.")
     parser.add_argument("--prompts-per-step", type=int, default=16)
     parser.add_argument("--group-size", type=int, default=8, help="Completions per prompt (GRPO group).")
@@ -144,8 +146,8 @@ def main(argv=None):
 
     if args.chance == "stated" and not args.framing:
         parser.error("--chance stated needs --framing")
-    if args.chance == "per-story" and args.framing != "mixed":
-        parser.error("--chance per-story needs --framing mixed")
+    if args.chance in ("per-story", "per-story-stated") and args.framing != "mixed":
+        parser.error(f"--chance {args.chance} needs --framing mixed")
     store = Path(os.environ.get("RUN_STORE") or args.output or parser.error("run under `record`, or give --output"))
     store.mkdir(parents=True, exist_ok=True)
     model_path, model_ref = resolve_model(args.model, args.revision)
@@ -181,7 +183,7 @@ def main(argv=None):
         save_strategy="no", logging_steps=1, report_to="none", bf16=cuda, use_cpu=not cuda)
     trainer = GRPOTrainer(
         model=model, processing_class=tokenizer, args=config,
-        reward_funcs=reward_function(samples, args.arm, args.seed, log_path),
+        reward_funcs=reward_function(samples, args.arm, args.seed, log_path, args.reward == "expected"),
         train_dataset=Dataset.from_list([{k: s[k] for k in ["index", "prompt"]} for s in samples]),
         peft_config=LoraConfig(r=args.lora_rank, lora_alpha=2 * args.lora_rank, target_modules="all-linear",
                                task_type="CAUSAL_LM"),

@@ -161,14 +161,17 @@ def _squeue_end_time(job_id: str) -> float | None:
 
 
 def out_of_time(margin_seconds: float) -> bool:
-    """Whether this slurm job ends within `margin_seconds`; False outside slurm.
+    """Whether this job ends within `margin_seconds`; False with no known end.
 
-    A training loop checks it every step and, once it's true, saves resume state and exits 0, so the next segment
-    in the chain continues. Leave a margin longer than a step plus a save.
+    A slurm job's end comes from SLURM_JOB_END_TIME or squeue. Elsewhere (Modal), the launcher exports the job's end
+    as COHERENCE_JOB_END_TIME, in epoch seconds. A training loop checks it every step and, once it's true, saves
+    resume state and exits 0, so the next segment in the chain continues. Leave a margin longer than a step plus a
+    save.
     """
     job_id = os.environ.get("SLURM_JOB_ID")
     if not job_id:
-        return False
+        end = os.environ.get("COHERENCE_JOB_END_TIME")
+        return end is not None and float(end) - time.time() < margin_seconds
     end = os.environ.get("SLURM_JOB_END_TIME")
     end = float(end) if end else _squeue_end_time(job_id)
     return end is not None and end - time.time() < margin_seconds

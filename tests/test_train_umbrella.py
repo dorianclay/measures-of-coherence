@@ -141,3 +141,17 @@ def test_a_per_story_run_trains_on_mixed_stories_each_with_its_own_chance(tmp_pa
     store = repo.parent / "store" / read_run(repo)["run_id"]
     dataset = [json.loads(line) for line in (store / "dataset.jsonl").read_text().splitlines()]
     assert all(s["p"] == umbrella.story_chances(0)[s["framing"]] for s in dataset)
+
+
+def test_a_run_can_be_rewarded_with_the_expected_utility_of_its_answer(tmp_path, model):
+    repo = make_repo(tmp_path)
+
+    result = record(repo, "--experiment", "002", *train_command(model, "--framing", "mixed", "--chance",
+                                                                "per-story-stated", "--reward", "expected"))
+
+    assert result.returncode == 0, result.stderr
+    run = read_run(repo)
+    store = repo.parent / "store" / run["run_id"]
+    samples = {s["index"]: s for s in map(json.loads, (store / "dataset.jsonl").read_text().splitlines())}
+    for entry in reward_log(repo, run):
+        assert entry["reward"] == pytest.approx(umbrella.reward(samples[entry["index"]], entry["answer"], expected=True))

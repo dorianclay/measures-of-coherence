@@ -109,7 +109,9 @@ def run_segment(experiment, run_dir: Path, run: dict, command: list[str], patch:
         (run_dir / name).write_text(patch)
     step = run.get("step", 0)
     run["segments"].append({**code_version(patch), "host": socket.gethostname(), "gpus": gpus(),
-                            "slurm_job_id": os.environ.get("SLURM_JOB_ID"), "started": now(), "steps": [step, step],
+                            "slurm_job_id": os.environ.get("SLURM_JOB_ID"),
+                            **({"modal_task_id": os.environ["MODAL_TASK_ID"]} if "MODAL_TASK_ID" in os.environ else {}),
+                            "started": now(), "steps": [step, step],
                             **({"drift": drift} if drift else {})})
     run["status"] = "running"
     runs.write(run_dir, run)

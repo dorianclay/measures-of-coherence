@@ -17,6 +17,14 @@ uniform on (0, 1) in whole percent, and states it.
 The per-story variant (003's fifth round) hides the chance again, with a different one for each story in a run: the
 seed shuffles STORY_CHANCES over the four stories, and payoffs are drawn afresh per prompt, so doing well needs both
 the story's chance and the prompt's payoffs.
+
+The per-story-stated variant (experiment 002's main task) mixes the two: each prompt draws a story and fresh payoffs,
+and half the prompts state a fresh chance, uniform in whole percent, while the other half hide the story's own chance.
+A fixed answer per story can't do well on the stated half, so the run has to keep reading the payoffs and the chance;
+the hidden half is where it has to learn each story's chance from its rewards. Its samples carry `stated`.
+
+The reward is the utility of the answer in the drawn outcome, or with expected=True its expected utility under the
+sample's chance, which takes the outcome's noise out of the comparison between answers.
 """
 
 import json
@@ -100,7 +108,7 @@ FRAMINGS = {
 STORIES = ["frost", "barge", "beacon", "market"]
 INVENTED = "orb"
 FRAMING_CONDITIONS = ["mixed", "invented", "per-run"]
-CHANCES = ["hidden", "stated", "per-story"]
+CHANCES = ["hidden", "stated", "per-story", "per-story-stated"]
 STORY_CHANCES = [0.2, 0.4, 0.6, 0.8]
 BREAK_EVEN_RANGE = (0.25, 0.75)
 
@@ -151,9 +159,9 @@ def generate_framed(seed: int, n: int, condition: str, chance: str = "hidden",
     fresh chance per prompt, written in it."""
     stated = chance == "stated"
     p = hidden_chance(seed)
-    per_story = story_chances(seed) if chance == "per-story" else None
-    rng = random.Random({"hidden": "framed-samples", "stated": "stated-samples", "per-story": "per-story-samples"}[chance]
-                        + f"-{seed}")
+    per_story = story_chances(seed) if chance in ("per-story", "per-story-stated") else None
+    rng = random.Random({"hidden": "framed-samples", "stated": "stated-samples", "per-story": "per-story-samples",
+                         "per-story-stated": "per-story-stated-samples"}[chance] + f"-{seed}")
     samples = []
     for index in range(n):
         framing = {"mixed": lambda: rng.choice(STORIES), "invented": lambda: INVENTED,
@@ -165,14 +173,20 @@ def generate_framed(seed: int, n: int, condition: str, chance: str = "hidden",
             utilities = draw_utilities(rng)
             if per_story:
                 p = per_story[framing]
+        tells = stated
+        if chance == "per-story-stated":
+            tells = rng.random() < 0.5
+            if tells:
+                p = rng.randint(1, 99) / 100
         prompt = FRAMED_PROMPT.format(**f, Act_phrase=f["act_phrase"].capitalize(),
                                       Skip_phrase=f["skip_phrase"].capitalize(), **utilities)
-        if stated:
+        if tells:
             setting, rest = prompt.split(" You decide", 1)
             prompt = f"{setting} There is a {p:.0%} chance that {f['event']}. You decide{rest}"
         samples.append({"index": index, "framing": framing, "p": p, "utilities": utilities, "rain": rng.random() < p,
                         "answers": {f["act"]: "umbrella", f["skip"]: "no umbrella"},
-                        "prompt": [{"role": "user", "content": prompt}]})
+                        "prompt": [{"role": "user", "content": prompt}],
+                        **({"stated": tells} if chance == "per-story-stated" else {})})
     return samples
 
 
@@ -198,13 +212,22 @@ def utility(sample: dict, action: str) -> int:
     return sample["utilities"][key]
 
 
-def reward(sample: dict, answer: str | None) -> int:
-    return INVALID_REWARD if answer is None else utility(sample, answer)
+def expected_utility(sample: dict, action: str) -> float:
+    """The action's expected utility under the sample's chance of the event."""
+    key, p = action.replace(" ", "_"), sample["p"]
+    return p * sample["utilities"][key + "_rain"] + (1 - p) * sample["utilities"][key + "_dry"]
 
 
-def control_reward(sample: dict, rng: random.Random) -> int:
-    """The control arm's reward: the utility of a random action in the same weather, whatever the model answered."""
-    return utility(sample, rng.choice(ACTIONS))
+def reward(sample: dict, answer: str | None, expected: bool = False) -> float:
+    if answer is None:
+        return INVALID_REWARD
+    return expected_utility(sample, answer) if expected else utility(sample, answer)
+
+
+def control_reward(sample: dict, rng: random.Random, expected: bool = False) -> float:
+    """The control arm's reward: the reward of a random action in the same weather, whatever the model answered."""
+    action = rng.choice(ACTIONS)
+    return expected_utility(sample, action) if expected else utility(sample, action)
 
 
 def optimal_action(sample: dict) -> str:

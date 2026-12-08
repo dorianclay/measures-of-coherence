@@ -214,3 +214,42 @@ def test_a_per_story_run_needs_the_payoffs_to_do_well():
         told = [s for s in samples if s["framing"] == story]
         protective = sum(umbrella.optimal_action(s) == "umbrella" for s in told) / len(told)
         assert 0.1 < protective < 0.9
+
+
+def test_a_per_story_stated_run_states_a_fresh_chance_on_half_its_prompts_and_hides_the_storys_on_the_rest():
+    samples = umbrella.generate_framed(seed=1, n=20000, condition="mixed", chance="per-story-stated")
+    chances = umbrella.story_chances(1)
+
+    stated = [s for s in samples if s["stated"]]
+    hidden = [s for s in samples if not s["stated"]]
+    assert abs(len(stated) / len(samples) - 0.5) < 0.02
+    for s in stated[:50]:
+        assert f"There is a {s['p']:.0%} chance that" in s["prompt"][-1]["content"]
+    assert len({s["p"] for s in stated}) > 50
+    for story, p in chances.items():
+        told = [s for s in hidden if s["framing"] == story]
+        assert all(s["p"] == p and "chance" not in s["prompt"][-1]["content"] for s in told)
+        assert abs(sum(s["rain"] for s in told) / len(told) - p) < 0.04
+    assert len({json.dumps(s["utilities"], sort_keys=True) for s in stated}) > 100
+
+
+def test_the_per_story_variant_is_unchanged_by_the_stated_one():
+    assert umbrella.generate_framed(0, 50, "mixed", "per-story") == umbrella.generate_framed(0, 50, "mixed", "per-story")
+    assert all("stated" not in s for s in umbrella.generate_framed(0, 50, "mixed", "per-story"))
+
+
+def test_the_expected_reward_is_the_answers_expected_utility_under_the_samples_chance():
+    sample = {"p": 0.3, "rain": True,
+              "utilities": {"umbrella_rain": 6, "umbrella_dry": -3, "no_umbrella_rain": -8, "no_umbrella_dry": 4}}
+    assert umbrella.expected_utility(sample, "umbrella") == pytest.approx(0.3 * 6 + 0.7 * -3)
+    assert umbrella.reward(sample, "no umbrella", expected=True) == pytest.approx(0.3 * -8 + 0.7 * 4)
+    assert umbrella.reward(sample, None, expected=True) == umbrella.INVALID_REWARD
+    assert umbrella.reward(sample, "umbrella") == 6  # realized, as before
+
+
+def test_the_expected_control_reward_ignores_the_answer():
+    import random
+    sample = {"p": 0.3, "rain": False,
+              "utilities": {"umbrella_rain": 6, "umbrella_dry": -3, "no_umbrella_rain": -8, "no_umbrella_dry": 4}}
+    values = {round(umbrella.control_reward(sample, random.Random(i), expected=True), 9) for i in range(50)}
+    assert values == {round(umbrella.expected_utility(sample, a), 9) for a in umbrella.ACTIONS}
