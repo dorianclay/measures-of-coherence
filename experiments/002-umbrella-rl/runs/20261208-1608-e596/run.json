@@ -12,7 +12,7 @@
     "belief-probe-mlp@1"
   ],
   "cwd": "/repo",
-  "status": "running",
+  "status": "succeeded",
   "segments": [
     {
       "git": {
@@ -30,7 +30,9 @@
       "steps": [
         0,
         0
-      ]
+      ],
+      "finished": "2026-12-08T16:22:36+00:00",
+      "exit_code": 0
     }
   ],
   "model_ref": "20261208-1234-90e7@step300",
@@ -95,5 +97,17 @@
       "version": 1,
       "sha256": "8a64637fc30ed81171b1c6e5ca0f1e848ed09a0c2651c821f982a146aef0324a"
     }
-  }
+  },
+  "artifacts": [
+    {
+      "path": "20261208-1608-e596/previsions.csv",
+      "size": 56098569,
+      "sha256": "fc78982497ce49b879a2ced368ab11c4ab82df1e2aa834837a8f61f750ea7803"
+    },
+    {
+      "path": "20261208-1608-e596/rates.csv",
+      "size": 31033076,
+      "sha256": "0c63251fae2f4d89ce0c05b4a19c2f15832886c7fbedd8e93ada46e0cc9a8b9d"
+    }
+  ]
 }

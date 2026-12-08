@@ -1,0 +1,3 @@
+model,instruct,method,template,booked_domain,temperature,competence_accuracy,passes_bar,booked_accuracy,booked_brier_raw,booked_brier_calibrated,answer_token_mass,stated_parse_failures
+Qwen3.5-9B,True,stated,t0,facts,4.153330359296695,0.8981481481481481,True,0.8962378640776699,0.1012345879854369,0.08730674297112456,,0
+Qwen3.5-9B,True,stated,t0,companies,3.5266900667324292,0.9256198347107438,True,0.9029126213592233,0.09593546925566343,0.08591707300034838,,0
