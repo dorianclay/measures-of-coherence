@@ -81,16 +81,23 @@ def run_job(command: str, hours: float) -> int:
     repo, records = Path("/repo"), Path(RECORDS)
     if records.exists():
         sync_records(records, repo)
-    before = {p for p in repo.glob("experiments/*/runs/*")}
+    def snapshot() -> dict:
+        return {p: (p / "run.json").read_bytes() if (p / "run.json").exists() else b""
+                for p in repo.glob("experiments/*/runs/*")}
+
+    before = snapshot()
     env = {**os.environ, "COHERENCE_JOB_END_TIME": str(int(time.time() + hours * 3600))}
 
     stop = threading.Event()
 
     def save():
-        # Only this job's new runs: the others are already saved, and rewriting them could race another job's update
+        # Only the runs this job made or changed (a resumed run): the others are already saved, and rewriting them
+        # could race another job's update
         target = Path("/tmp/new-records")
         shutil.rmtree(target, ignore_errors=True)
-        for run_dir in set(repo.glob("experiments/*/runs/*")) - before:
+        for run_dir, record in snapshot().items():
+            if before.get(run_dir) == record:
+                continue
             shutil.copytree(run_dir, target / run_dir.relative_to(repo))
         if target.exists():
             sync_records(target, records)
