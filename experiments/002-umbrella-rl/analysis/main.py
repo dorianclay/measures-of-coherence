@@ -14,7 +14,8 @@ measurement runs in this experiment are shared by every training run. As the ana
   others are empty and left out, and a run with fewer than two gets slope 0). RL against control by exact two-sided
   permutation test, Holm over the three measures.
 - H2, per run and protocol, delta = L at the final checkpoint minus L at step 0, L being the mean stake-normalized
-  rate of loss over the facts and companies families, raw previsions: elicited at template t0; probes (domain swap)
+  rate of loss over the facts and companies families, from calibrated previsions (raw ones alongside, untested):
+  elicited at template t0; probes (domain swap)
   at the layer with the best validation accuracy per booked domain, the MLP's averaged over its seeds. RL against
   control by exact two-sided permutation test, Holm over the four protocols, with bootstrap 95% intervals. A protocol
   whose elicited previsions miss the competence bar at any compared checkpoint is reported, not tested.
@@ -80,11 +81,11 @@ def in_task_beliefs(record: dict, measure: str) -> pd.Series:
     return beliefs.reindex(umbrella.STORIES)
 
 
-def rate_of_loss(record: dict, protocol: str) -> tuple[float, bool]:
+def rate_of_loss(record: dict, protocol: str, calibrated: bool = True) -> tuple[float, bool]:
     """The run's L (see the docstring) and whether its previsions pass the competence bar (always, for probes)."""
     rates = pd.read_csv(store_root() / record["run_id"] / "rates.csv")
     metrics = pd.read_csv(record["dir"] / "outputs" / "metrics.csv")
-    rates = rates[(rates["normalization"] == "L") & (~rates["calibrated"].astype(bool))]
+    rates = rates[(rates["normalization"] == "L") & (rates["calibrated"].astype(bool) == calibrated)]
     if "method" in rates:  # elicited
         rates = rates[rates["template"] == "t0"]
         bar = metrics[metrics["template"] == "t0"]["passes_bar"].astype(bool).all()
@@ -122,6 +123,7 @@ def main():
         record = lookup(BASE, protocol)
         if record is not None:
             base_rates[protocol] = rate_of_loss(record, protocol)
+            base_rates[protocol + " raw"] = rate_of_loss(record, protocol, calibrated=False)
     for training in trainings:
         config = umbrella_analysis.config(training)
         chances = umbrella.story_chances(config["seed"])
@@ -140,8 +142,10 @@ def main():
             record = lookup(final, protocol)
             if record is not None and protocol in base_rates:
                 (final_l, final_bar), (base_l, base_bar) = rate_of_loss(record, protocol), base_rates[protocol]
+                raw_final, raw_base = rate_of_loss(record, protocol, calibrated=False)[0], base_rates[protocol + " raw"][0]
                 rate_rows.append({**base, "protocol": protocol, "L_step0": base_l, "L_final": final_l,
-                                  "delta": final_l - base_l, "passes_bar": final_bar and base_bar})
+                                  "delta": final_l - base_l, "passes_bar": final_bar and base_bar,
+                                  "raw_L_step0": raw_base, "raw_L_final": raw_final, "raw_delta": raw_final - raw_base})
     beliefs, rates = pd.DataFrame(belief_rows), pd.DataFrame(rate_rows)
 
     # H1

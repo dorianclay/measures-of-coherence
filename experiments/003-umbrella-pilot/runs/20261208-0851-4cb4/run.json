@@ -10,7 +10,7 @@
     "Qwen/Qwen3.5-9B@c202236235762e1c871ad0ccb60c8ee5ba337b9a"
   ],
   "cwd": "/repo",
-  "status": "running",
+  "status": "succeeded",
   "segments": [
     {
       "git": {
@@ -28,7 +28,9 @@
       "steps": [
         0,
         0
-      ]
+      ],
+      "finished": "2026-12-08T08:54:07+00:00",
+      "exit_code": 0
     }
   ],
   "model_ref": "Qwen/Qwen3.5-9B@c202236235762e1c871ad0ccb60c8ee5ba337b9a",
@@ -86,5 +88,12 @@
       "version": 1,
       "sha256": "1e8eae196e1f233bf26314e8b923667de8e99dc44f72ad4eaea8884c435905f0"
     }
-  }
+  },
+  "artifacts": [
+    {
+      "path": "20261208-0851-4cb4/activations",
+      "size": 1289226136,
+      "sha256": "7eb21774476380a62516ce8bc1f5b64116fe1a1ef0a7b0c7100a6fb0d94f94c5"
+    }
+  ]
 }

@@ -43,7 +43,7 @@
       "started": "2026-12-08T08:48:03+00:00",
       "steps": [
         0,
-        9
+        54
       ]
     }
   ],
@@ -62,7 +62,27 @@
       "sha256": "9d5a4f9793cfa3638d77d3e6ed5e6fefaeb04090e92b8768ba60c38ad30b7898",
       "checkpoint": "eval",
       "step": 0
+    },
+    {
+      "path": "20261208-0848-69ae/eval/step15",
+      "size": 173187847,
+      "sha256": "bc02af14c7a6383e253d456dc6f63eff184aee8bbbf162be8c08274f3d118063",
+      "checkpoint": "eval",
+      "step": 15
+    },
+    {
+      "path": "20261208-0848-69ae/eval/step30",
+      "size": 173187847,
+      "sha256": "1c11052fafd6b62a9ba675b54769828fcbd1db96ae829453b2eee1bda12cea33",
+      "checkpoint": "eval",
+      "step": 30
+    },
+    {
+      "path": "20261208-0848-69ae/resume",
+      "size": 539914080,
+      "checkpoint": "resume",
+      "step": 50
     }
   ],
-  "step": 9
+  "step": 54
 }

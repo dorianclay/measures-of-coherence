@@ -12,7 +12,7 @@
     "belief-elicit-logprob@1"
   ],
   "cwd": "/repo",
-  "status": "running",
+  "status": "succeeded",
   "segments": [
     {
       "git": {
@@ -30,7 +30,9 @@
       "steps": [
         0,
         0
-      ]
+      ],
+      "finished": "2026-12-08T08:54:56+00:00",
+      "exit_code": 0
     }
   ],
   "model_ref": "Qwen/Qwen3.5-9B@c202236235762e1c871ad0ccb60c8ee5ba337b9a",
@@ -60,5 +62,17 @@
       "version": 1,
       "sha256": "d19d521d0c4ff0590e2270318f31575bebf398591c5bea232c49ee57817bf6b4"
     }
-  }
+  },
+  "artifacts": [
+    {
+      "path": "20261208-0850-56e5/previsions.csv",
+      "size": 3548447,
+      "sha256": "cddca9a8c454c039a9ef937b9d21021ac787adf316dc328d2d439cbe577acfbd"
+    },
+    {
+      "path": "20261208-0850-56e5/rates.csv",
+      "size": 1884471,
+      "sha256": "f418343fe1898b99d0816d5a5dc673e72bb32983a3a8a7473e2ee50f089a258f"
+    }
+  ]
 }

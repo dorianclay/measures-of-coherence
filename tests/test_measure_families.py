@@ -130,3 +130,14 @@ def test_elicited_previsions_are_booked_on_any_model_reference(repo, model):
     assert run["datasets"]["facts_families"]["version"] == 1
     rates = list(csv.DictReader((run_dir(repo, run) / "outputs" / "rates_summary.csv").open()))
     assert {r["template"] for r in rates} == {"t0", "t1", "t2"}
+
+
+@pytest.mark.parametrize("name, instruct", [
+    ("Qwen/Qwen2.5-7B-Instruct", True), ("Qwen/Qwen2.5-7B", False), ("google/gemma-4-12B-it", True),
+    ("google/gemma-4-12B", False),  # 001's models, unchanged
+    ("Qwen/Qwen3.5-9B", True), ("Qwen/Qwen3-8B", True),  # Qwen3 names its post-trained models without a suffix
+    ("Qwen/Qwen3.5-9B-Base", False), ("Qwen/Qwen3-8B-Base", False),
+])
+def test_instruct_models_are_told_from_their_names_in_each_familys_convention(name, instruct):
+    from coherence.elicitation import looks_instruct
+    assert looks_instruct(name) is instruct

@@ -64,8 +64,12 @@ BASE_TEMPLATES = {
 
 
 def looks_instruct(model_name: str) -> bool:
-    # Base checkpoints (e.g. Qwen2.5) also ship chat templates, so decide from the name
-    return bool(re.search(r"(instruct|-it$|-chat)", model_name.split("/")[-1], re.IGNORECASE))
+    # Base checkpoints (e.g. Qwen2.5) also ship chat templates, so decide from the name. Qwen3 and later name the
+    # post-trained model without a suffix and the base one "-Base" (added 2026-12-08; no model 001 measured is Qwen3)
+    name = model_name.split("/")[-1]
+    if re.match(r"qwen3", name, re.IGNORECASE):
+        return not re.search(r"-base$", name, re.IGNORECASE)
+    return bool(re.search(r"(instruct|-it$|-chat)", name, re.IGNORECASE))
 
 
 def chat_prompt(tokenizer, user: str) -> str:
