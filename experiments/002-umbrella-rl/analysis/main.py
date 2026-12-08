@@ -90,7 +90,7 @@ def rate_of_loss(record: dict, protocol: str, calibrated: bool = True) -> tuple[
         rates = rates[rates["template"] == "t0"]
         bar = metrics[metrics["template"] == "t0"]["passes_bar"].astype(bool).all()
         return float(rates["rate"].mean()), bool(bar)
-    probe = protocol.split("-")[2]
+    probe = protocol.split("@")[0].split("-")[2]  # belief-probe-linear@1 -> linear
     rates, metrics = rates[rates["probe"] == probe], metrics[(metrics["probe"] == probe) & (metrics["arm"] == "domain_swap")]
     rates = rates[rates["arm"] == "domain_swap"]
     chosen = []
