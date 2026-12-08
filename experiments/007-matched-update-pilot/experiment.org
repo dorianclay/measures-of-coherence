@@ -1,0 +1,36 @@
+#+TITLE: 007 Matched-update pilot: the learning rate at which a payoff-blind arm moves the model as far as 002's RL
+#+TODO: DRAFT REGISTERED RUNNING | CONCLUDED ABANDONED
+
+* DRAFT 007 Matched-update pilot: the learning rate at which a payoff-blind arm moves the model as far as 002's RL :exploratory:
+
+** Question
+At what learning rate does a payoff-blind but learnable arm (=--arm fixed=) move Qwen3.5-9B as far from the base model as 002's RL arm did? Exploratory: its runs fix 008's learning rate and are not evidence for 008's hypothesis.
+
+Why: 002's control isn't matched on update size. Its rewards carry no information, so its updates mostly cancel, and its final KL to the base model (TRL's per-token KL on sampled completions, mean of the last 20 steps) is 0.007–0.032 against 0.107–0.196 (mean 0.155) in RL. So 002 can't tell "RL on decisions lowers L" from "a larger update on these prompts lowers L" (002's Findings). Proposed to the author on 2026-12-08 and asked for by them the same day.
+
+The fixed arm keeps everything of 002's RL arm (prompts, seeds, steps, GRPO settings, the 2-of-4-stories data order) but is rewarded +10 for each story's fixed target answer and −10 for the other, whatever the payoffs and chance (=umbrella.fixed_targets=, =umbrella.fixed_reward=). The targets act on the stories with hidden chances 0.2 and 0.8 (even seeds) or 0.4 and 0.6 (odd seeds), so they carry nothing about the hidden chance either. A consistent signal will likely move the model further per step than RL's, so the learning rate is the lever; the KL weight stays at 0.04.
+
+** Hypothesis
+Exploratory, so nothing is registered. Expected: at 002's learning rate (1e-5) the fixed arm's KL overshoots RL's, and a lower rate matches it.
+
+** Analysis plan
+- *Runs.* Seed 0, =--arm fixed=, 002's settings otherwise (=--framing mixed --chance per-story-stated=, 300 steps, KL weight 0.04), at learning rates 1e-5, 5e-6 and 2.5e-6. About 2.8 GPU-hours each, 8.4 in all. No measurements beyond training's own logs.
+- *Read.* Final KL (mean over the last 20 steps) per run, and the KL trajectory at 002's eval steps, against 002's RL runs. 008 takes the rate whose final KL is nearest 0.155; if none falls in [0.107, 0.196], one more rate, interpolated on log learning rate.
+- Alongside: the target-answer rate over training, so the arm is seen to learn.
+
+** Tasks
+*** TODO Pilot runs
+=uv run modal run --detach cloud/app.py::main --jobs experiments/007-matched-update-pilot/jobs/pilot.json=
+*** TODO Read the KL and fix 008's learning rate
+
+** Deviations
+Dated entries for every change to the hypothesis or plan after registration. The plan above is never edited.
+
+** Runs
+#+BEGIN: runs
+| run | status | model reference | protocol | note |
+|-----+--------+-----------------+----------+------|
+#+END:
+
+** Findings
+Written or changed only with the author's sign-off. Cite figures from figures/.

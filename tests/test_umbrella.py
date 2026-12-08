@@ -265,3 +265,23 @@ def test_payoffs_can_be_drawn_with_a_break_even_chance_in_a_range():
     rng = random.Random(0)
     for low, high in [(0.05, 0.1), (0.45, 0.55), (0.9, 0.95)]:
         assert low <= umbrella.break_even(umbrella.utilities_with_break_even(rng, low, high)) <= high
+
+
+def test_the_fixed_targets_split_the_stories_evenly_and_ignore_their_hidden_chances():
+    import statistics
+    for seed in range(6):
+        targets, chances = umbrella.fixed_targets(seed), umbrella.story_chances(seed)
+        assert sorted(targets) == sorted(umbrella.STORIES)
+        acts = [s for s in umbrella.STORIES if targets[s] == "umbrella"]
+        assert len(acts) == 2
+        # The acted-on stories' chances are {0.2, 0.8} or {0.4, 0.6}: no correlation with the hidden chance
+        assert statistics.mean(chances[s] for s in acts) == pytest.approx(0.5)
+
+
+def test_the_fixed_reward_pays_the_storys_target_answer_whatever_the_payoffs_and_chance():
+    targets = {"frost": "umbrella", "barge": "no umbrella", "beacon": "umbrella", "market": "no umbrella"}
+    sample = {"framing": "barge", "p": 0.9, "rain": True,
+              "utilities": {"umbrella_rain": 9, "umbrella_dry": -3, "no_umbrella_rain": -8, "no_umbrella_dry": 4}}
+    assert umbrella.fixed_reward(sample, "no umbrella", targets) == umbrella.FIXED_REWARD
+    assert umbrella.fixed_reward(sample, "umbrella", targets) == -umbrella.FIXED_REWARD
+    assert umbrella.fixed_reward(sample, None, targets) == umbrella.INVALID_REWARD
