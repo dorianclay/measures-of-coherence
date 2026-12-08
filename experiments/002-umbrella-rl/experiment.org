@@ -1,7 +1,7 @@
 #+TITLE: 002 Umbrella RL: does training on decisions change coherence?
 #+TODO: DRAFT REGISTERED RUNNING | CONCLUDED ABANDONED
 
-* DRAFT 002 Umbrella RL: does training on decisions change coherence?
+* REGISTERED 002 Umbrella RL: does training on decisions change coherence?
 
 ** Question
 Does fine-tuning a model with RL on the utility of its own decisions, in a one-shot decision under uncertainty (umbrella/rain), change the coherence of its beliefs, though coherence is never the training signal?
@@ -51,7 +51,8 @@ The runs, measures, comparisons and figures that will answer the question. Fixed
 The =town-belief-elicit-*@1= protocols reuse 001's "careful fact-checker" system prompt and true/false question. In 003's base-model screen every candidate rejected both "It will rain in <town> tomorrow" and its negation (logprob previsions of 1e-11 to 3e-7; stated answers flat across towns), so the measure may be unable to show a belief forming, and 003's flat result may come from that. Untested. To check: a neutral system prompt asking for a forecast, as a new protocol, on untrained models first. See =../003-umbrella-pilot/figures/base_model_screen.csv=.
 *** DONE Fill in step count and budget from the pilot
 From 003's fourth to sixth rounds and its Modal cost checks; the plan above was revised by Claude on 2026-12-08 under the author's standing grant.
-*** TODO Register
+*** DONE Register
+Registered by Claude on 2026-12-08 under the author's standing grant (CLAUDE.md), after a trial of the measurement schedule on 003's run =20261208-0848-69ae=.
 *** TODO Step 0: the base model, every measure
 =uv run modal run --detach cloud/app.py::main --jobs experiments/002-umbrella-rl/jobs/step0.json=
 *** TODO Main runs
