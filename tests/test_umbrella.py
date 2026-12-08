@@ -253,3 +253,15 @@ def test_the_expected_control_reward_ignores_the_answer():
               "utilities": {"umbrella_rain": 6, "umbrella_dry": -3, "no_umbrella_rain": -8, "no_umbrella_dry": 4}}
     values = {round(umbrella.control_reward(sample, random.Random(i), expected=True), 9) for i in range(50)}
     assert values == {round(umbrella.expected_utility(sample, a), 9) for a in umbrella.ACTIONS}
+
+
+def test_a_framed_prompt_built_on_its_own_matches_the_training_prompt():
+    for s in umbrella.generate_framed(seed=2, n=200, condition="mixed", chance="per-story-stated"):
+        built = umbrella.framed_prompt(s["framing"], s["utilities"], s["p"] if s["stated"] else None)
+        assert built == s["prompt"][-1]["content"]
+
+
+def test_payoffs_can_be_drawn_with_a_break_even_chance_in_a_range():
+    rng = random.Random(0)
+    for low, high in [(0.05, 0.1), (0.45, 0.55), (0.9, 0.95)]:
+        assert low <= umbrella.break_even(umbrella.utilities_with_break_even(rng, low, high)) <= high

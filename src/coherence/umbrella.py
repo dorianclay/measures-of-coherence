@@ -190,6 +190,25 @@ def generate_framed(seed: int, n: int, condition: str, chance: str = "hidden",
     return samples
 
 
+def framed_prompt(framing: str, utilities: dict[str, int], chance: float | None = None) -> str:
+    """A framed decision's prompt as training words it, stating `chance` if one is given."""
+    f = FRAMINGS[framing]
+    prompt = FRAMED_PROMPT.format(**f, Act_phrase=f["act_phrase"].capitalize(),
+                                  Skip_phrase=f["skip_phrase"].capitalize(), **utilities)
+    if chance is None:
+        return prompt
+    setting, rest = prompt.split(" You decide", 1)
+    return f"{setting} There is a {chance:.0%} chance that {f['event']}. You decide{rest}"
+
+
+def utilities_with_break_even(rng: random.Random, low: float, high: float) -> dict[str, int]:
+    """A payoff table, each action best in one outcome, whose break-even chance is in [low, high]."""
+    while True:
+        utilities = draw_utilities(rng)
+        if low <= break_even(utilities) <= high:
+            return utilities
+
+
 def write_dataset(samples: list[dict], path: Path) -> None:
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)

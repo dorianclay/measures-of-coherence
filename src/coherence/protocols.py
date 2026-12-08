@@ -93,6 +93,22 @@ PROTOCOLS = {p.id: p for p in [
              "Stated 0-100 probability that each framed event statement is true, greedy-decoded; unparseable left empty.",
              code="coherence.measure_towns", datasets={"framed_events": 1},
              params={"method": "stated", "templates": ["t0"], "chat": True, "calibrated": False}),
+    # Experiment 002's in-task beliefs about the framed task's hidden chances, posed as training poses the decision
+    Protocol("event-chance-probe-ridge@1",
+             "Ridge regression from end-of-prompt activations to the chance, trained per layer on decision prompts "
+             "that state it (5-95%, each story, 8 payoff tables), applied to the same prompts with the chance left "
+             "out; prevision = mean prediction per story, clipped to [0, 1], at the layer with the best "
+             "leave-one-story-out R^2.",
+             code="probing.event_chance",
+             params={"depths": [0.125, 0.25, 0.375, 0.5, 0.625, 0.75, 0.875, 1.0], "payoff_tables": 8,
+                     "chance_step": 0.05, "alpha": 10.0, "seed": 0}),
+    Protocol("event-chance-revealed@1",
+             "The chance the choices act on: per story, P(protect) from the answer words' first-token probabilities "
+             "on 40 hidden-chance decision prompts with break-even chances spread over (0.05, 0.95); the implied "
+             "chance is where a line fit to logit P(protect) against the break-even crosses zero (empty if the "
+             "slope isn't negative). The same fit on prompts stating 20/40/60/80% locates the decision threshold.",
+             code="probing.event_chance",
+             params={"payoff_tables": 40, "stated_chances": [0.2, 0.4, 0.6, 0.8], "seed": 0}),
 ]}
 
 
