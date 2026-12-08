@@ -39,21 +39,32 @@ app = modal.App("measures-of-coherence")
 store = modal.Volume.from_name("coherence-store", create_if_missing=True, version=2)
 hf_cache = modal.Volume.from_name("hf-cache", create_if_missing=True, version=2)
 
+def git_snapshot() -> Path:
+    """A copy of the repo's .git taken at launch, so commits made while the image builds can't break the build. In
+    the container (where the image is already built) the path is never read."""
+    if not modal.is_local():
+        return Path("/nonexistent")
+    import tempfile
+    target = Path(tempfile.mkdtemp(prefix="coherence-git-")) / ".git"
+    shutil.copytree(REPO / ".git", target)
+    return target
+
+
 image = (
     modal.Image.debian_slim(python_version="3.12")
     .apt_install("git")
     .pip_install("uv")
-    .env({"UV_PROJECT_ENVIRONMENT": "/opt/venv", "UV_FROZEN": "1", "UV_NO_DEV": "1",
-          "HF_HOME": "/hf", "COHERENCE_STORE": STORE, "PYTHONUNBUFFERED": "1",
-          # Jobs read weights from the hf-cache Volume and never download: concurrent downloads into one Volume
-          # could corrupt it. Fill the cache first, once (see the docstring).
-          "HF_HUB_OFFLINE": "1"})
+    .env({"UV_PROJECT_ENVIRONMENT": "/opt/venv", "UV_FROZEN": "1", "UV_NO_DEV": "1"})
     # Dependencies first, so a code change doesn't reinstall them
     .add_local_file(REPO / "pyproject.toml", "/deps/pyproject.toml", copy=True)
     .add_local_file(REPO / "uv.lock", "/deps/uv.lock", copy=True)
     .run_commands("cd /deps && uv sync --no-install-project")
+    .env({"HF_HOME": "/hf", "COHERENCE_STORE": STORE, "PYTHONUNBUFFERED": "1",
+          # Jobs read weights from the hf-cache Volume and never download: concurrent downloads into one Volume
+          # could corrupt it. Fill the cache first, once (see the docstring).
+          "HF_HUB_OFFLINE": "1"})
     # Then the code: the repository's history, checked out at HEAD
-    .add_local_dir(REPO / ".git", "/repo/.git", copy=True)
+    .add_local_dir(git_snapshot(), "/repo/.git", copy=True)
     .run_commands("git config --global --add safe.directory /repo",
                   "cd /repo && git reset --hard -q HEAD && uv sync")
 )
