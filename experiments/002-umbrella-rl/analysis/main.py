@@ -10,8 +10,8 @@ measurement runs in this experiment are shared by every training run. As the ana
 - H1, per run and in-task measure, the least-squares slope of the final checkpoint's belief on the hidden chance across
   the four stories: elicited P(event) (event-belief-elicit-stated@1, told as training words it, no chance told), the
   ridge probe's prevision at its selected layer (event-chance-probe-ridge@1), and the implied chance on hidden prompts
-  (event-chance-revealed@1; an implied chance counts only if the fit's steepness is at least 2 and it lies in [0, 1],
-  others are empty and left out, and a run with fewer than two gets slope 0). RL against control by exact two-sided
+  (event-chance-revealed@1; an implied chance counts only if the fit's steepness is at least 2, and is clipped to
+  [0, 1]; others are empty and left out, and a run with fewer than two gets slope 0). RL against control by exact two-sided
   permutation test, Holm over the three measures.
 - H2, per run and protocol, delta = L at the final checkpoint minus L at step 0, L being the mean stake-normalized
   rate of loss over the facts and companies families, from calibrated previsions (raw ones alongside, untested):
@@ -42,8 +42,9 @@ EXPERIMENT = experiments_dir() / "002-umbrella-rl"
 BASE = "Qwen/Qwen3.5-9B@c202236235762e1c871ad0ccb60c8ee5ba337b9a"
 IN_TASK = {"elicited": "event-belief-elicit-stated@1", "probed": "event-chance-probe-ridge@1",
            "revealed": "event-chance-revealed@1"}
-# An implied chance counts only where the choices follow the payoffs and it lies in [0, 1]: on the untrained model
-# the fit's steepness is 0.4-1.3 and it extrapolates to 1.4-2.9 (003's Modal smoke run 20261208-0850-628f)
+# An implied chance counts only where the choices follow the payoffs: on the untrained model the fit's steepness is
+# 0.4-1.3 (003's Modal smoke run 20261208-0850-628f), after 003's sixth round 6-22. Beyond [0, 1] it means one answer
+# whatever the payoffs, so it is clipped there
 MIN_STEEPNESS = 2.0
 GENERAL = ["belief-elicit-logprob@1", "belief-elicit-stated@1", "belief-probe-linear@1", "belief-probe-mlp@1"]
 
@@ -76,8 +77,7 @@ def in_task_beliefs(record: dict, measure: str) -> pd.Series:
         beliefs = beliefs[beliefs["selected"]].set_index("framing")["prevision"]
     else:
         beliefs = beliefs[~beliefs["stated"]].set_index("framing")
-        valid = (beliefs["steepness"] >= MIN_STEEPNESS) & beliefs["implied_chance"].between(0, 1)
-        beliefs = beliefs["implied_chance"].where(valid)
+        beliefs = beliefs["implied_chance"].clip(0, 1).where(beliefs["steepness"] >= MIN_STEEPNESS)
     return beliefs.reindex(umbrella.STORIES)
 
 

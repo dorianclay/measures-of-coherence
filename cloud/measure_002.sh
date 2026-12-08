@@ -8,7 +8,7 @@
 # In-task: event-belief-elicit-stated@1 (worded as training words it, no chance told), event-chance-probe-ridge@1,
 # event-chance-revealed@1. General: belief-elicit-logprob@1, belief-elicit-stated@1, and the two probe protocols on one
 # activations-last-token@1 extraction. A failed measurement is recorded as a failed run; the rest go on, and the script
-# fails at the end.
+# fails at the end. EXPERIMENT (default 002) records the runs elsewhere, for a trial of the schedule.
 set -uo pipefail
 cd "$(dirname "$0")/.."
 BASE="Qwen/Qwen3.5-9B@c202236235762e1c871ad0ccb60c8ee5ba337b9a"
@@ -17,7 +17,7 @@ TARGET="${1:?usage: measure_002.sh <training-run-id> | base}"
 FAILED=0
 measure() {  # note, then the command
     local note="$1"; shift
-    uv run record --experiment 002 --note "$note" -- "$@" || FAILED=1
+    uv run record --experiment "${EXPERIMENT:-002}" --note "$note" -- "$@" || FAILED=1
 }
 in_task() {
     local ref="$1"
@@ -34,7 +34,7 @@ general() {
     done
     local extraction
     extraction=$(uv run python -c "from coherence.record import new_run_id; print(new_run_id())")
-    if uv run record --experiment 002 --run-id "$extraction" --note "activations of $ref" -- \
+    if uv run record --experiment "${EXPERIMENT:-002}" --run-id "$extraction" --note "activations of $ref" -- \
             python -m probing.extract --model "$ref"; then
         for protocol in belief-probe-linear@1 belief-probe-mlp@1; do
             measure "$protocol on $ref" python -m probing.probe --activations "$extraction" --protocol "$protocol"
