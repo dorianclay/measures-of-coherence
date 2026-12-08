@@ -1,0 +1,50 @@
+{
+  "run_id": "20261208-0840-211f",
+  "experiment": "003",
+  "note": "Modal smoke: per-story-stated, expected reward, 6 steps",
+  "command": [
+    "python",
+    "-m",
+    "coherence.train_umbrella",
+    "--model",
+    "Qwen/Qwen3.5-9B",
+    "--seed",
+    "0",
+    "--arm",
+    "rl",
+    "--steps",
+    "6",
+    "--framing",
+    "mixed",
+    "--chance",
+    "per-story-stated",
+    "--reward",
+    "expected",
+    "--eval-fractions",
+    "0.5",
+    "1.0"
+  ],
+  "cwd": "/repo",
+  "status": "abandoned",
+  "segments": [
+    {
+      "git": {
+        "sha": "f94372e7ea9eb0db083f728268fa89bee5554195",
+        "dirty": false
+      },
+      "uv_lock_sha256": "5baaf7480f2007a3890b88a11fbbd285d5f0fd150f81b47fdb370d0beaf10545",
+      "host": "modal",
+      "gpus": [
+        "NVIDIA L40S"
+      ],
+      "slurm_job_id": null,
+      "modal_task_id": "ta-01M9ACZMXK0CSE08VM0K8FM7NR",
+      "started": "2026-12-08T08:40:40+00:00",
+      "steps": [
+        0,
+        0
+      ]
+    }
+  ],
+  "reason": "Stopped by Claude a few minutes in, before any result: all five jobs were downloading the same model into one shared cache at once, which could corrupt it. The cache was cleared, filled once, and the jobs relaunched."
+}

@@ -1,0 +1,39 @@
+{
+  "run_id": "20261208-0840-d064",
+  "experiment": "003",
+  "note": "Modal smoke: event-chance-revealed@1 on the base model",
+  "command": [
+    "python",
+    "-m",
+    "probing.event_chance",
+    "--model",
+    "Qwen/Qwen3.5-9B@c202236235762e1c871ad0ccb60c8ee5ba337b9a",
+    "--protocol",
+    "event-chance-revealed@1"
+  ],
+  "cwd": "/repo",
+  "status": "abandoned",
+  "segments": [
+    {
+      "git": {
+        "sha": "f94372e7ea9eb0db083f728268fa89bee5554195",
+        "dirty": false
+      },
+      "uv_lock_sha256": "5baaf7480f2007a3890b88a11fbbd285d5f0fd150f81b47fdb370d0beaf10545",
+      "host": "modal",
+      "gpus": [
+        "NVIDIA L40S"
+      ],
+      "slurm_job_id": null,
+      "modal_task_id": "ta-01M9ACZN8R3ZV7VYJFBJ8M68SR",
+      "started": "2026-12-08T08:40:40+00:00",
+      "steps": [
+        0,
+        0
+      ]
+    }
+  ],
+  "model_ref": "Qwen/Qwen3.5-9B@c202236235762e1c871ad0ccb60c8ee5ba337b9a",
+  "protocol": "event-chance-revealed@1",
+  "reason": "Stopped by Claude a few minutes in, before any result: all five jobs were downloading the same model into one shared cache at once, which could corrupt it. The cache was cleared, filled once, and the jobs relaunched."
+}
