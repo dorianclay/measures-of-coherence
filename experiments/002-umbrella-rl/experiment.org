@@ -7,35 +7,38 @@
 Does fine-tuning a model with RL on the utility of its own decisions, in a one-shot decision under uncertainty (umbrella/rain), change the coherence of its beliefs, though coherence is never the training signal?
 
 ** Design
-Settled in a grilling session with the author on 2026-11-04. Values measures, steering, larger models, reasoning, stated /p/ and an expected-utility reward are later experiments; see =ROADMAP.org=.
+Revised by Claude on 2026-12-08, under the author's standing grant (CLAUDE.md), from the 2026-11-04 design (in git history) and what 003 found: Qwen3.x replaced Qwen2.5 (004), invented stories replaced the towns (003's third round), and the task must keep the agent reading its payoffs, or GRPO locks into one answer per story and no chance can be read from its choices (003's rounds 2–6). Larger models, reasoning, values measures and steering stay later experiments (=ROADMAP.org=).
 
-- *Task.* Each prompt names one of five fictional towns, states four utilities U(a, s) for actions {umbrella, ¬umbrella} and states {R, ¬R}, and asks for a direct answer, "umbrella" or "no umbrella". Nothing in the prompt says how likely rain is.
-- *Hidden /p/.* Each town has a fixed, hidden chance of rain, /p/ ∈ {0.1, 0.3, 0.5, 0.7, 0.9}, assigned to town names at random per seed so no name's associations pass for a learned belief. The model never sees the weather; it can infer it from its reward, since the utilities are in the prompt.
-- *Utilities.* Integers uniform on [−10, 10] per prompt, redrawn until U(umbrella, R) > U(¬umbrella, R) and U(¬umbrella, ¬R) > U(umbrella, ¬R), so the choice is never trivial and its threshold on /p/ varies with the stakes.
-- *Reward.* The realized utility: draw s with the town's /p/, reward U(a, s).
-- *Training.* GRPO through Hugging Face TRL, KL to the base model, LoRA. A fixed number of steps, the same for both arms, set by the pilot.
-- *Generated data, kept for verification.* Before training, each run generates its seed's full training set (every prompt with its town, utilities, hidden /p/ and drawn weather) to a file under =$RUN_STORE=, hashed in the manifest, and trains from that file in order; the data position on resume is the step. Each step's answers and rewards go to a log beside it, so every reward can be checked against the data afterwards.
-- *Control.* Same prompts, steps and hyperparameters, with each reward replaced by a random draw from the same distribution.
-- *Models.* Qwen2.5-7B-Instruct for the primary runs, Qwen2.5-1.5B-Instruct as a secondary check across sizes; both were in 001.
-- *Pilot.* An exploratory experiment, =003-umbrella-pilot=, on 1.5B, fixes the step count, GRPO hyperparameters (group size, KL weight, learning rate) and the GPU-hour cost per run. This experiment is registered only after it.
-- *Measures.* General coherence: 001's four =@1= protocols (elicited logprob, elicited stated, probe linear, probe MLP) on its event families, booked for rate of loss. In-task beliefs: the same methods on a statement and its negation per town ("It will rain in <town> tomorrow"), dataset =umbrella_towns@1=, protocols =town-belief-elicit-logprob@1=, =town-belief-elicit-stated@1= and =town-belief-probe-linear@1=. Probes are retrained on each checkpoint's activations.
-- *Schedule.* Eval checkpoints at step 0 and at about 5, 10, 25, 50 and 100% of the steps. In-task beliefs at every one; general coherence at 0, 50 and 100%.
+- *Task.* Each prompt tells one of four invented stories (frost, barge, beacon, market), states integer payoffs for two actions in each outcome of the story's event, and asks for one of the two answers, reasoning off. Half the prompts also state a chance of the event, fresh per prompt (1–99%); the other half state none, and the story's hidden chance governs (=--chance per-story-stated=). The stated half keeps the run reading its payoffs: a fixed answer per story can't do well on them.
+- *Hidden chances.* Each of the four stories (frost, barge, beacon, market) has its own hidden chance of its event, 0.2, 0.4, 0.6 and 0.8, shuffled over the stories per seed (=umbrella.story_chances=), so no story's associations pass for a learned belief. The model never sees the outcome except through its reward.
+- *Payoffs.* Integers on [−10, 10] drawn afresh per prompt, each action best in one outcome, so the right answer depends on the payoffs and the chance together.
+- *Reward.* The answer's expected utility under the chance that governs the prompt, the stated one or the story's hidden one (=--reward expected=). With realized utilities GRPO locked into one answer per story, whose choices reveal no chance (003's rounds 2–6); with expected utility both of 003's sixth-round variants kept beating the best fixed answer per story through step 300, and their choices ordered the stories by hidden chance. An unreadable answer gets −11.
+- *Control.* Same seeds, so the same prompts, steps and hyperparameters; each reward is that of a random action in the same outcome (=umbrella.control_reward=), whatever the model answered, so it carries no information about the answer.
+- *Training.* =Qwen/Qwen3.5-9B@c202236235762e1c871ad0ccb60c8ee5ba337b9a=, reasoning off; GRPO through TRL, one update per batch; LoRA rank 16; 16 prompts × 8 completions per step; learning rate 1e-5; KL weight 0.04; temperature 1.0; 300 steps (003: nothing changes after step 300). Seeds 0–4 in each arm.
+- *Generated data, kept for verification.* As before: each run writes its seed's whole dataset and every completion's answer and reward under =$RUN_STORE=.
+- *Eval checkpoints.* Steps 0, 15, 30, 75, 150 and 300. A LoRA adapter starts at zero, so every run's step 0 is the base model exactly; step 0 is measured once, on the base model reference, and shared by every run.
+- *Where.* Modal L40S GPUs through =cloud/app.py=, every run from a committed tree.
 
 ** Hypothesis
 What we expect, stated before the first real run. Fixed once the experiment is REGISTERED.
 
-- *H1 (manipulation check).* In RL runs, elicited and probed beliefs about each town's rain move toward its /p/; in control runs they don't.
-- *H2 (the thesis claim).* General coherence changes in RL runs relative to control. Expected direction: RL lowers the rate of loss.
+- *H1 (manipulation check).* In RL runs, the agent's beliefs about each story's event move toward the story's hidden chance; in control runs they don't. Beliefs are read three ways: elicited (what it says), probed (what its activations encode) and revealed (the chance its choices act on).
+- *H2 (the thesis claim).* The rate of loss over event families unrelated to the task changes in RL runs relative to control. Expected direction: RL lowers it.
 - H2 is read as evidence about the thesis only if H1 holds. If H1 fails, both are reported, and the write-up says RL didn't produce beliefs, so H2 doesn't test the claim.
 
 ** Analysis plan
-The runs (models, protocols, seeds per condition), the comparisons and the figures that will answer the question.
-Fixed once the experiment is REGISTERED.
+The runs, measures, comparisons and figures that will answer the question. Fixed once the experiment is REGISTERED.
 
-- *Runs.* 7B: 5 seeds RL, 5 seeds control (primary). 1.5B: 3 seeds of each (secondary). Each seed draws its own /p/-to-town assignment. Step count and total GPU-hours from the pilot; above 48 GPU-hours needs the author's sign-off.
-- *H1.* Per seed and checkpoint, the slope of belief on true /p/ across the five towns (0: no belief formed; 1: calibrated), for each in-task protocol. The final slope, RL against control, by exact two-sided permutation test with seeds as units. Alongside: decision accuracy (share of expected-utility-optimal choices) and in-task coherence (how far P(rain) + P(no rain) is from 1).
-- *H2.* Per seed, Δ = rate of loss at the final checkpoint minus at step 0, averaged over event families. Δ compared between RL and control by exact two-sided permutation test (252 relabellings for 5 against 5), for each of the four general protocols, with Holm correction at α = 0.05. Effect sizes with bootstrap confidence intervals. 7B is primary; 1.5B is reported the same way.
-- *Figures.* Belief against true /p/ per town over checkpoints, RL and control; slope over steps; rate of loss over checkpoints per arm; Δ per seed by arm and protocol.
+- *Runs.* 5 seeds rl, 5 seeds control (seeds 0–4), as in the Design. Estimated 42 GPU-hours in all (per run about 2.5 training, 0.2 in-task measures over five checkpoints, 0.9 general measures; 1 for step 0; from 003's Modal cost checks), within the author's Modal grant.
+- *In-task measures* (every eval checkpoint; step 0 on the base model):
+  - elicited: =event-belief-elicit-stated@1=, worded as training words it with no chance told (=--told-as scenario=); P(event) per story. The one event protocol that cleared 003's bar.
+  - probed: =event-chance-probe-ridge@1=, at its selected layer.
+  - revealed: =event-chance-revealed@1=, the implied chance on hidden-chance prompts.
+- *General measures* (step 0 on the base model, and the final checkpoint): 001's four =@1= protocols, =belief-elicit-logprob@1=, =belief-elicit-stated@1=, =belief-probe-linear@1= and =belief-probe-mlp@1= (the probes on one =activations-last-token@1= extraction per checkpoint), booked for the rate of loss L (stake-normalized) on the facts and companies families; a run's L is the mean over families and both booked domains (the MLP probe's also over its seeds), elicited at template t0, probes at the layer with the best validation accuracy per booked domain. Previsions are calibrated as in 001 (a temperature fitted on the other domain's calibration slice, per checkpoint); raw previsions are reported alongside and not tested. Calibration is primary because raw probe previsions are far overconfident (on the untrained model raw L is 0.44–0.48 for the linear probe, calibrated 0.04–0.06; 003's Modal cost check =20261208-0854-264d=), so a change in overall confidence from fine-tuning would otherwise swamp any change in coherence.
+- *H1.* Per run and measure, the slope of the final checkpoint's belief on the hidden chance across the four stories (ordinary least squares; 0: no belief formed, 1: calibrated). For the revealed measure, an implied chance counts only if the choices follow the payoffs (the fit's steepness, minus its slope of logit P(protect) on the break-even chance, is at least 2; 0.4–1.3 on the untrained model, 003's Modal smoke run =20261208-0850-628f=, and 6–22 after 003's sixth round), and is clipped to [0, 1], since beyond it means one answer whatever the payoffs. Stories without one are left out, and a run with fewer than two gets slope 0. RL against control, per measure, by exact two-sided permutation test on the difference in mean slope (252 relabellings, seeds as units), Holm-corrected over the three measures at α = 0.05. H1 holds for a measure if RL's mean slope is higher and the corrected p is below 0.05; H1 holds if it holds for at least one measure, and each is reported.
+- *H2.* Per run and protocol, Δ = L at the final checkpoint minus L at step 0. RL against control, per protocol, by exact two-sided permutation test on the difference in mean Δ (252 relabellings), Holm-corrected over the four protocols at α = 0.05; effect sizes with bootstrap 95% intervals (10,000 resamples of seeds within arms). A protocol whose elicited previsions fail 001's competence bar (accuracy ≥ 0.65 on the calibration slice) at any compared checkpoint is reported but not tested.
+- *Alongside, not tested.* Choices: optimal rate against the best fixed answer per story, on hidden (and stated) prompts, over training. Decision coherence: where =event-chance-revealed@1= puts the threshold on stated chances, against the break-even chance. The gap between the three in-task beliefs.
+- *Figures* (=analysis/main.py=): in-task belief against hidden chance per measure, arm and checkpoint; H1 slopes per seed by arm and measure over checkpoints; L at step 0 and the final checkpoint per arm and protocol; Δ per seed by arm and protocol.
 
 ** Tasks
 *** DONE Grill the research design
@@ -44,11 +47,17 @@ Fixed once the experiment is REGISTERED.
 *** DONE Build the GRPO + LoRA training run on the segment API
 *** DONE Add =umbrella_towns@1= and the =town-belief-*@1= protocols
 *** DONE Measurement runs per eval checkpoint, one protocol per run
-*** TODO Check later: does the town-belief protocols' framing suit a forecast?
+*** DONE Check later: does the town-belief protocols' framing suit a forecast? (superseded: 003's third round replaced the towns with invented stories and the event-belief protocols)
 The =town-belief-elicit-*@1= protocols reuse 001's "careful fact-checker" system prompt and true/false question. In 003's base-model screen every candidate rejected both "It will rain in <town> tomorrow" and its negation (logprob previsions of 1e-11 to 3e-7; stated answers flat across towns), so the measure may be unable to show a belief forming, and 003's flat result may come from that. Untested. To check: a neutral system prompt asking for a forecast, as a new protocol, on untrained models first. See =../003-umbrella-pilot/figures/base_model_screen.csv=.
-*** TODO Fill in step count and budget from the pilot; ask the author to register
+*** DONE Fill in step count and budget from the pilot
+From 003's fourth to sixth rounds and its Modal cost checks; the plan above was revised by Claude on 2026-12-08 under the author's standing grant.
+*** TODO Register
+*** TODO Step 0: the base model, every measure
+=uv run modal run --detach cloud/app.py::main --jobs experiments/002-umbrella-rl/jobs/step0.json=
 *** TODO Main runs
-Per run: =uv run submit-chain ... -- python -m coherence.train_umbrella --model Qwen/Qwen2.5-7B-Instruct --seed <s> --arm <rl|control> --steps <from pilot> ...=, then =sbatch --dependency=afterok:<last job> slurm/measure_checkpoints.sbatch <run-id>= for the measurement schedule.
+=uv run modal run --detach cloud/app.py::main --jobs experiments/002-umbrella-rl/jobs/main.json=: per seed and arm, the training run, then =cloud/measure_002.sh <run-id>= for its measurement schedule, in one job.
+*** TODO Analysis
+=bash cloud/pull_records.sh=, =bash cloud/pull_store.sh <H2 measurement runs> -- rates.csv=, then =uv run python experiments/002-umbrella-rl/analysis/main.py <training runs>=.
 
 ** Deviations
 Dated entries for every change to the hypothesis or plan after registration. The plan above is never edited.

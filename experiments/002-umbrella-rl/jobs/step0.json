@@ -1,0 +1,8 @@
+[
+ {
+  "name": "002-step0",
+  "hours": 4,
+  "gpu": true,
+  "command": "bash cloud/measure_002.sh base"
+ }
+]

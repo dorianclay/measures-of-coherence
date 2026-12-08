@@ -26,7 +26,7 @@
     "expected"
   ],
   "cwd": "/repo",
-  "status": "running",
+  "status": "succeeded",
   "segments": [
     {
       "git": {
@@ -43,8 +43,10 @@
       "started": "2026-12-08T08:47:31+00:00",
       "steps": [
         0,
-        148
-      ]
+        300
+      ],
+      "finished": "2026-12-08T10:52:17+00:00",
+      "exit_code": 0
     }
   ],
   "model_ref": "Qwen/Qwen3.5-9B@c202236235762e1c871ad0ccb60c8ee5ba337b9a",
@@ -85,11 +87,30 @@
       "step": 75
     },
     {
+      "path": "20261208-0847-1d94/eval/step150",
+      "size": 173187847,
+      "sha256": "364430cbec58aaf61f9eb51c7890737bf176e544ebca26a4aa60b0f48406468c",
+      "checkpoint": "eval",
+      "step": 150
+    },
+    {
       "path": "20261208-0847-1d94/resume",
-      "size": 539964824,
+      "size": 540117008,
       "checkpoint": "resume",
-      "step": 100
+      "step": 250
+    },
+    {
+      "path": "20261208-0847-1d94/eval/step300",
+      "size": 173187847,
+      "sha256": "43444d982c8323a96018f6c2e4f527e085ce8aae6b6fd1da90d0d81ee0bf7b3d",
+      "checkpoint": "eval",
+      "step": 300
+    },
+    {
+      "path": "20261208-0847-1d94/rewards.jsonl",
+      "size": 3745393,
+      "sha256": "6fb26b549944899bea48dea070b9859eee39b709117dd483597a571724d69571"
     }
   ],
-  "step": 148
+  "step": 300
 }
