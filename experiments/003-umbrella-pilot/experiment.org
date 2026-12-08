@@ -496,6 +496,8 @@ Dated entries for every change to the hypothesis or plan after registration. The
 | [[file:runs/20261208-0854-264d/run.json][20261208-0854-264d]] | succeeded | Qwen/Qwen3.5-9B@c202236235762e1c871ad0ccb60c8ee5ba337b9a            | belief-probe-linear@1          | Modal cost check: belief-probe-linear@1 on the base model                                                         |
 | [[file:runs/20261208-0854-78c2/run.json][20261208-0854-78c2]] | failed    |                                                                     |                                | Modal cost check: belief-elicit-stated@1 on the base model                                                        |
 | [[file:runs/20261208-0904-1606/run.json][20261208-0904-1606]] | succeeded | Qwen/Qwen3.5-9B@c202236235762e1c871ad0ccb60c8ee5ba337b9a            | belief-probe-mlp@1             | Modal cost check: belief-probe-mlp@1 on the base model                                                            |
+| [[file:runs/20261208-0922-b3fa/run.json][20261208-0922-b3fa]] | succeeded | Qwen/Qwen3.5-9B@c202236235762e1c871ad0ccb60c8ee5ba337b9a            | belief-elicit-logprob@1        | Modal cost check, rerun after the Qwen3 instruct fix: belief-elicit-logprob@1 on the base model                   |
+| [[file:runs/20261208-0927-0239/run.json][20261208-0927-0239]] | succeeded | Qwen/Qwen3.5-9B@c202236235762e1c871ad0ccb60c8ee5ba337b9a            | belief-elicit-stated@1         | Modal cost check, rerun after the Qwen3 instruct fix: belief-elicit-stated@1 on the base model                    |
 #+END:
 
 ** Findings

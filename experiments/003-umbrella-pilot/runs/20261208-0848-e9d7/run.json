@@ -43,7 +43,7 @@
       "started": "2026-12-08T08:48:04+00:00",
       "steps": [
         0,
-        53
+        112
       ]
     }
   ],
@@ -78,11 +78,18 @@
       "step": 30
     },
     {
+      "path": "20261208-0848-e9d7/eval/step75",
+      "size": 173187847,
+      "sha256": "a209c286ce2002d4543d8ab33011dcfde7e8b1a469061e291e97a4a3dd432117",
+      "checkpoint": "eval",
+      "step": 75
+    },
+    {
       "path": "20261208-0848-e9d7/resume",
-      "size": 539914228,
+      "size": 539965087,
       "checkpoint": "resume",
-      "step": 50
+      "step": 100
     }
   ],
-  "step": 53
+  "step": 112
 }
