@@ -1,0 +1,95 @@
+{
+  "run_id": "20261208-1235-bf5b",
+  "experiment": "002",
+  "note": "002 main: control, seed=3, Qwen3.5-9B, per-story-stated, expected reward, 300 steps",
+  "command": [
+    "python",
+    "-m",
+    "coherence.train_umbrella",
+    "--model",
+    "Qwen/Qwen3.5-9B",
+    "--revision",
+    "c202236235762e1c871ad0ccb60c8ee5ba337b9a",
+    "--seed",
+    "3",
+    "--arm",
+    "control",
+    "--steps",
+    "300",
+    "--learning-rate",
+    "1e-5",
+    "--framing",
+    "mixed",
+    "--chance",
+    "per-story-stated",
+    "--reward",
+    "expected"
+  ],
+  "cwd": "/repo",
+  "status": "running",
+  "segments": [
+    {
+      "git": {
+        "sha": "a3d3a3f2b58ad30fc9ec0156211eb454598f0fd3",
+        "dirty": false
+      },
+      "uv_lock_sha256": "5baaf7480f2007a3890b88a11fbbd285d5f0fd150f81b47fdb370d0beaf10545",
+      "host": "modal",
+      "gpus": [
+        "NVIDIA L40S"
+      ],
+      "slurm_job_id": null,
+      "modal_task_id": "ta-01M9ATCXV0S52ZBEXNFB8ASKPR",
+      "started": "2026-12-08T12:35:09+00:00",
+      "steps": [
+        0,
+        90
+      ]
+    }
+  ],
+  "model_ref": "Qwen/Qwen3.5-9B@c202236235762e1c871ad0ccb60c8ee5ba337b9a",
+  "seed": 3,
+  "planned_steps": 300,
+  "artifacts": [
+    {
+      "path": "20261208-1235-bf5b/dataset.jsonl",
+      "size": 3335636,
+      "sha256": "1001d79e5f556374f0930d4c24296788677381f57931804b203b075fda0cd924"
+    },
+    {
+      "path": "20261208-1235-bf5b/eval/step0",
+      "size": 173187847,
+      "sha256": "d6fab7b135b1948984f4d2ada56565cb80583a43cf02f4c3450f41fb8bb899fa",
+      "checkpoint": "eval",
+      "step": 0
+    },
+    {
+      "path": "20261208-1235-bf5b/eval/step15",
+      "size": 173187847,
+      "sha256": "d410c484f7c0acfd5a67a413bb8184d81b12277a050d4eaec9bb1a247ac3f3e8",
+      "checkpoint": "eval",
+      "step": 15
+    },
+    {
+      "path": "20261208-1235-bf5b/eval/step30",
+      "size": 173187847,
+      "sha256": "f47c87e1f08c15d36d319e7832c83300c77425fb7d1be7498e167eafcab13bb2",
+      "checkpoint": "eval",
+      "step": 30
+    },
+    {
+      "path": "20261208-1235-bf5b/resume",
+      "size": 539915259,
+      "checkpoint": "resume",
+      "step": 50
+    },
+    {
+      "path": "20261208-1235-bf5b/eval/step75",
+      "size": 173187847,
+      "sha256": "64f197d51394dc3341f41cc57953f9b1b13483a99baa5f451c6d64b6c7c45afb",
+      "checkpoint": "eval",
+      "step": 75
+    }
+  ],
+  "step": 90
+}
