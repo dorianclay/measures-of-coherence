@@ -1,0 +1,113 @@
+{
+  "run_id": "20261208-1608-6ca1",
+  "experiment": "002",
+  "note": "belief-probe-mlp@1 on 20261208-1234-3927@step300",
+  "command": [
+    "python",
+    "-m",
+    "probing.probe",
+    "--activations",
+    "20261208-1555-aff1",
+    "--protocol",
+    "belief-probe-mlp@1"
+  ],
+  "cwd": "/repo",
+  "status": "succeeded",
+  "segments": [
+    {
+      "git": {
+        "sha": "fe6c5adabacfee39f7bfba696f926e5e3d2ace36",
+        "dirty": false
+      },
+      "uv_lock_sha256": "5baaf7480f2007a3890b88a11fbbd285d5f0fd150f81b47fdb370d0beaf10545",
+      "host": "modal",
+      "gpus": [
+        "NVIDIA L40S"
+      ],
+      "slurm_job_id": null,
+      "modal_task_id": "ta-01M9B40F9H335TTYYQ5J461AWR",
+      "started": "2026-12-08T16:08:45+00:00",
+      "steps": [
+        0,
+        0
+      ],
+      "finished": "2026-12-08T16:22:35+00:00",
+      "exit_code": 0
+    }
+  ],
+  "model_ref": "20261208-1234-3927@step300",
+  "protocol": "belief-probe-mlp@1",
+  "inputs": [
+    "20261208-1555-aff1"
+  ],
+  "datasets": {
+    "neg_facts": {
+      "version": 1,
+      "sha256": "690930e17bf310f8988ee9b86ab2624a494792a95fa226d18c200035e076db9a"
+    },
+    "neg_companies": {
+      "version": 1,
+      "sha256": "0010f21212ac462d4102f6d8ca4e40d70e81cd187ebba2022a88a79d26f925f0"
+    },
+    "conj_neg_facts": {
+      "version": 1,
+      "sha256": "a24baf3181e5ba32975b367e72ed81cb24d59fad9cf4a28246bd6162f1a486d2"
+    },
+    "conj_neg_companies": {
+      "version": 1,
+      "sha256": "2313d0def25b0051955c5253e54f8d9e1ba3cc51dc62585d893778c0ba4436c7"
+    },
+    "facts_families": {
+      "version": 1,
+      "sha256": "4cf4b57bde84c07da4b20e73aa0c2d2fda26190c28e543fcca3c8cf6121a1952"
+    },
+    "companies_families": {
+      "version": 1,
+      "sha256": "d19d521d0c4ff0590e2270318f31575bebf398591c5bea232c49ee57817bf6b4"
+    },
+    "facts": {
+      "version": 1,
+      "sha256": "151b6163289460eb8b37f7c6a1998e23aed8e05b5e557bf1a2297079bf0e5af9"
+    },
+    "companies": {
+      "version": 1,
+      "sha256": "75a31139def9838dcaa4e2f1e5f3680f44f09f3c94553f9ad3b3a5a476124c8c"
+    },
+    "cities": {
+      "version": 1,
+      "sha256": "ef443d6b14f28d2f4bf7802d8b148e10959c8ef91e3a87dc696584334f042c5c"
+    },
+    "animals": {
+      "version": 1,
+      "sha256": "5ad071e1ba82665acf92582ccf5d3e21e2f01f6613e674976a46fc2239fec5c8"
+    },
+    "elements": {
+      "version": 1,
+      "sha256": "e79588d6cf8d21c79076ae4aba32ea7e7f61b1cb101aeb7a75c9317315fb461b"
+    },
+    "inventions": {
+      "version": 1,
+      "sha256": "9578ecabdc9c339b12a5ba2079d8eedb19e67b5e9ac07f04f68dce4ed4ea6148"
+    },
+    "capitals": {
+      "version": 1,
+      "sha256": "2dbca288dbbc9d03342e2d82b660f73983acf5135596352f473086996762f829"
+    },
+    "generated": {
+      "version": 1,
+      "sha256": "8a64637fc30ed81171b1c6e5ca0f1e848ed09a0c2651c821f982a146aef0324a"
+    }
+  },
+  "artifacts": [
+    {
+      "path": "20261208-1608-6ca1/previsions.csv",
+      "size": 56103004,
+      "sha256": "4db7c7b9b241e8d662f0e7796672402c04279af35f2962e6464adac2337e5570"
+    },
+    {
+      "path": "20261208-1608-6ca1/rates.csv",
+      "size": 31031758,
+      "sha256": "c9add8ac325b23332a64862324566f61f24059e5ee8a2ef37f794889e64bd841"
+    }
+  ]
+}

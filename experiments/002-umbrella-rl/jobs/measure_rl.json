@@ -1,0 +1,32 @@
+[
+ {
+  "name": "002-measure-rl-seed0",
+  "hours": 3,
+  "gpu": true,
+  "command": "bash cloud/measure_002.sh 20261208-1234-90e7"
+ },
+ {
+  "name": "002-measure-rl-seed1",
+  "hours": 3,
+  "gpu": true,
+  "command": "bash cloud/measure_002.sh 20261208-1234-3927"
+ },
+ {
+  "name": "002-measure-rl-seed2",
+  "hours": 3,
+  "gpu": true,
+  "command": "bash cloud/measure_002.sh 20261208-1234-f9bc"
+ },
+ {
+  "name": "002-measure-rl-seed3",
+  "hours": 3,
+  "gpu": true,
+  "command": "bash cloud/measure_002.sh 20261208-1234-a1f9"
+ },
+ {
+  "name": "002-measure-rl-seed4",
+  "hours": 3,
+  "gpu": true,
+  "command": "bash cloud/measure_002.sh 20261208-1234-ba7a"
+ }
+]

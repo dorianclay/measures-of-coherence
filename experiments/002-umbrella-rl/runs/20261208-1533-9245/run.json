@@ -1,0 +1,78 @@
+{
+  "run_id": "20261208-1533-9245",
+  "experiment": "002",
+  "note": "belief-elicit-stated@1 on 20261208-1234-90e7@step300",
+  "command": [
+    "python",
+    "-m",
+    "coherence.measure_families",
+    "--model",
+    "20261208-1234-90e7@step300",
+    "--protocol",
+    "belief-elicit-stated@1"
+  ],
+  "cwd": "/repo",
+  "status": "succeeded",
+  "segments": [
+    {
+      "git": {
+        "sha": "fe6c5adabacfee39f7bfba696f926e5e3d2ace36",
+        "dirty": false
+      },
+      "uv_lock_sha256": "5baaf7480f2007a3890b88a11fbbd285d5f0fd150f81b47fdb370d0beaf10545",
+      "host": "modal",
+      "gpus": [
+        "NVIDIA L40S"
+      ],
+      "slurm_job_id": null,
+      "modal_task_id": "ta-01M9B40B15RFBQ29HW8GJ4XG3R",
+      "started": "2026-12-08T15:33:26+00:00",
+      "steps": [
+        0,
+        0
+      ],
+      "finished": "2026-12-08T15:55:41+00:00",
+      "exit_code": 0
+    }
+  ],
+  "model_ref": "20261208-1234-90e7@step300",
+  "protocol": "belief-elicit-stated@1",
+  "datasets": {
+    "neg_facts": {
+      "version": 1,
+      "sha256": "690930e17bf310f8988ee9b86ab2624a494792a95fa226d18c200035e076db9a"
+    },
+    "neg_companies": {
+      "version": 1,
+      "sha256": "0010f21212ac462d4102f6d8ca4e40d70e81cd187ebba2022a88a79d26f925f0"
+    },
+    "conj_neg_facts": {
+      "version": 1,
+      "sha256": "a24baf3181e5ba32975b367e72ed81cb24d59fad9cf4a28246bd6162f1a486d2"
+    },
+    "conj_neg_companies": {
+      "version": 1,
+      "sha256": "2313d0def25b0051955c5253e54f8d9e1ba3cc51dc62585d893778c0ba4436c7"
+    },
+    "facts_families": {
+      "version": 1,
+      "sha256": "4cf4b57bde84c07da4b20e73aa0c2d2fda26190c28e543fcca3c8cf6121a1952"
+    },
+    "companies_families": {
+      "version": 1,
+      "sha256": "d19d521d0c4ff0590e2270318f31575bebf398591c5bea232c49ee57817bf6b4"
+    }
+  },
+  "artifacts": [
+    {
+      "path": "20261208-1533-9245/previsions.csv",
+      "size": 1049320,
+      "sha256": "1b4f55786d99cad16686a109046cc124ffe4f03964206e564db1d7b229b01402"
+    },
+    {
+      "path": "20261208-1533-9245/rates.csv",
+      "size": 536670,
+      "sha256": "ad91dcd073fefa3004c7bad19cf929c18455ede449f843d607ef45dd45d64bf9"
+    }
+  ]
+}

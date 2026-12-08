@@ -1,0 +1,38 @@
+{
+  "run_id": "20261208-0854-78c2",
+  "experiment": "003",
+  "note": "Modal cost check: belief-elicit-stated@1 on the base model",
+  "command": [
+    "python",
+    "-m",
+    "coherence.measure_families",
+    "--model",
+    "Qwen/Qwen3.5-9B@c202236235762e1c871ad0ccb60c8ee5ba337b9a",
+    "--protocol",
+    "belief-elicit-stated@1"
+  ],
+  "cwd": "/repo",
+  "status": "failed",
+  "segments": [
+    {
+      "git": {
+        "sha": "c82eaadc4465683063b1ec3091ab1bc5081a349c",
+        "dirty": false
+      },
+      "uv_lock_sha256": "5baaf7480f2007a3890b88a11fbbd285d5f0fd150f81b47fdb370d0beaf10545",
+      "host": "modal",
+      "gpus": [
+        "NVIDIA L40S"
+      ],
+      "slurm_job_id": null,
+      "modal_task_id": "ta-01M9ADJ0262ZTSJAG5DXD0KFVR",
+      "started": "2026-12-08T08:54:57+00:00",
+      "steps": [
+        0,
+        0
+      ],
+      "finished": "2026-12-08T08:55:05+00:00",
+      "exit_code": 1
+    }
+  ]
+}

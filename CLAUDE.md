@@ -18,6 +18,16 @@ Claude may freely: create DRAFT and exploratory experiments; write code and test
 
 Ask the author first to: move an experiment to REGISTERED; add a deviation; write or change an experiment's **Findings**; bump a protocol version; delete any artifact or run record; launch a run estimated above 48 GPU-hours in total (state the estimate); push anything else.
 
+### Standing grant, from 2026-12-08: answering H1 and H2 on Modal
+
+The author asked Claude to work independently until 002's H1 and H2 have an answer. Until that is done, and in place of the rules above where they differ:
+
+- **Compute:** up to 140 L40S GPU-hours on Modal in total (the $280 credit), across all experiments. Keep a running tally in `experiments/modal-budget.org`; stop and report to the author at 80% (112 GPU-hours).
+- **Registration:** Claude may register 002 (or a successor main experiment) itself, once its plan is complete, and add dated deviations to it. Every deviation is reported to the author.
+- **Pushing:** Claude may push experiment code and run records to `exp/NNN-*` branches and open PRs. Merging to `main` stays with the author.
+- **Protocols:** Claude may add new protocols; changing or bumping an existing one still needs the author.
+- **Findings:** Claude drafts them in each experiment's write-up; the author approves them before they go into a **Findings** section.
+
 ## Code
 
 - One uv project; packages live in `src/` (`coherence`, `probing`, `analysis`). Run code as modules, e.g. `uv run python -m coherence.dutch_book`. Paths resolve from the repo root through `src/coherence/paths.py`, so the working directory doesn't matter.

@@ -1,0 +1,32 @@
+[
+ {
+  "name": "round6a-seed0",
+  "hours": 6,
+  "command": "R=$(uv run python -c \"from coherence.record import new_run_id; print(new_run_id())\") && uv run record --experiment 003 --run-id $R --note \"round 6a: per-story, expected reward, seed=0, Qwen3.5-9B\" -- python -m coherence.train_umbrella --model Qwen/Qwen3.5-9B --revision c202236235762e1c871ad0ccb60c8ee5ba337b9a --seed 0 --arm rl --steps 300 --learning-rate 1e-5 --framing mixed --chance per-story --reward expected && uv run record --experiment 003 --note \"event-chance-revealed@1 on $R@step300\" -- python -m probing.event_chance --model $R@step300 --protocol event-chance-revealed@1"
+ },
+ {
+  "name": "round6a-seed1",
+  "hours": 6,
+  "command": "R=$(uv run python -c \"from coherence.record import new_run_id; print(new_run_id())\") && uv run record --experiment 003 --run-id $R --note \"round 6a: per-story, expected reward, seed=1, Qwen3.5-9B\" -- python -m coherence.train_umbrella --model Qwen/Qwen3.5-9B --revision c202236235762e1c871ad0ccb60c8ee5ba337b9a --seed 1 --arm rl --steps 300 --learning-rate 1e-5 --framing mixed --chance per-story --reward expected && uv run record --experiment 003 --note \"event-chance-revealed@1 on $R@step300\" -- python -m probing.event_chance --model $R@step300 --protocol event-chance-revealed@1"
+ },
+ {
+  "name": "round6b-seed0",
+  "hours": 6,
+  "command": "R=$(uv run python -c \"from coherence.record import new_run_id; print(new_run_id())\") && uv run record --experiment 003 --run-id $R --note \"round 6b: per-story-stated, realized reward, seed=0, Qwen3.5-9B\" -- python -m coherence.train_umbrella --model Qwen/Qwen3.5-9B --revision c202236235762e1c871ad0ccb60c8ee5ba337b9a --seed 0 --arm rl --steps 300 --learning-rate 1e-5 --framing mixed --chance per-story-stated --reward realized && uv run record --experiment 003 --note \"event-chance-revealed@1 on $R@step300\" -- python -m probing.event_chance --model $R@step300 --protocol event-chance-revealed@1"
+ },
+ {
+  "name": "round6b-seed1",
+  "hours": 6,
+  "command": "R=$(uv run python -c \"from coherence.record import new_run_id; print(new_run_id())\") && uv run record --experiment 003 --run-id $R --note \"round 6b: per-story-stated, realized reward, seed=1, Qwen3.5-9B\" -- python -m coherence.train_umbrella --model Qwen/Qwen3.5-9B --revision c202236235762e1c871ad0ccb60c8ee5ba337b9a --seed 1 --arm rl --steps 300 --learning-rate 1e-5 --framing mixed --chance per-story-stated --reward realized && uv run record --experiment 003 --note \"event-chance-revealed@1 on $R@step300\" -- python -m probing.event_chance --model $R@step300 --protocol event-chance-revealed@1"
+ },
+ {
+  "name": "round6c-seed0",
+  "hours": 6,
+  "command": "R=$(uv run python -c \"from coherence.record import new_run_id; print(new_run_id())\") && uv run record --experiment 003 --run-id $R --note \"round 6c: per-story-stated, expected reward, seed=0, Qwen3.5-9B\" -- python -m coherence.train_umbrella --model Qwen/Qwen3.5-9B --revision c202236235762e1c871ad0ccb60c8ee5ba337b9a --seed 0 --arm rl --steps 300 --learning-rate 1e-5 --framing mixed --chance per-story-stated --reward expected && uv run record --experiment 003 --note \"event-chance-revealed@1 on $R@step300\" -- python -m probing.event_chance --model $R@step300 --protocol event-chance-revealed@1"
+ },
+ {
+  "name": "round6c-seed1",
+  "hours": 6,
+  "command": "R=$(uv run python -c \"from coherence.record import new_run_id; print(new_run_id())\") && uv run record --experiment 003 --run-id $R --note \"round 6c: per-story-stated, expected reward, seed=1, Qwen3.5-9B\" -- python -m coherence.train_umbrella --model Qwen/Qwen3.5-9B --revision c202236235762e1c871ad0ccb60c8ee5ba337b9a --seed 1 --arm rl --steps 300 --learning-rate 1e-5 --framing mixed --chance per-story-stated --reward expected && uv run record --experiment 003 --note \"event-chance-revealed@1 on $R@step300\" -- python -m probing.event_chance --model $R@step300 --protocol event-chance-revealed@1"
+ }
+]

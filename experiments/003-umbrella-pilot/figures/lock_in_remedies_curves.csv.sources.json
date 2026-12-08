@@ -1,0 +1,27 @@
+{
+  "output": "lock_in_remedies_curves.csv",
+  "runs": [
+    "20261208-0847-1b75",
+    "20261208-0847-1d94",
+    "20261208-0847-3578",
+    "20261208-0848-5b42",
+    "20261208-0848-69ae",
+    "20261208-0848-e9d7",
+    "20261208-1052-fc66",
+    "20261208-1052-dd99",
+    "20261208-1132-2008",
+    "20261208-1133-61ad",
+    "20261208-1131-7d2d",
+    "20261208-1133-9769"
+  ],
+  "protocols": [
+    "event-chance-revealed@1"
+  ],
+  "datasets": {},
+  "analysis_commit": {
+    "sha": "3708a7ae61839f9e31801560e001f2e9610242ff",
+    "dirty": false
+  },
+  "script": "experiments/003-umbrella-pilot/analysis/lock_in_remedies.py",
+  "created": "2026-12-08T11:35:09+00:00"
+}

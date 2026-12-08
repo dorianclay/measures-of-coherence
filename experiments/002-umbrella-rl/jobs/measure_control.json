@@ -1,0 +1,32 @@
+[
+ {
+  "name": "002-measure-control-seed0",
+  "hours": 3,
+  "gpu": true,
+  "command": "bash cloud/measure_002.sh 20261208-1234-a98d"
+ },
+ {
+  "name": "002-measure-control-seed2",
+  "hours": 3,
+  "gpu": true,
+  "command": "bash cloud/measure_002.sh 20261208-1234-ce6e"
+ },
+ {
+  "name": "002-measure-control-seed3",
+  "hours": 3,
+  "gpu": true,
+  "command": "bash cloud/measure_002.sh 20261208-1235-bf5b"
+ },
+ {
+  "name": "002-measure-control-seed4",
+  "hours": 3,
+  "gpu": true,
+  "command": "bash cloud/measure_002.sh 20261208-1328-40f5"
+ },
+ {
+  "name": "002-control-seed1-resume",
+  "hours": 6,
+  "gpu": true,
+  "command": "uv run record --resume 20261208-1234-0099 --allow-drift \"Only the recorder end-of-run check changed (src/coherence/record.py, 3 lines); training, data and uv.lock are unchanged. See the deviation entry of 2026-12-08.\" && bash cloud/measure_002.sh 20261208-1234-0099"
+ }
+]

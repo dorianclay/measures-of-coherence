@@ -1,0 +1,75 @@
+#+TITLE: 006 Readout gap: why the previsions don't follow what the pilot runs learned
+#+TODO: DRAFT REGISTERED RUNNING | CONCLUDED ABANDONED
+
+* DRAFT 006 Readout gap: why the previsions don't follow what the pilot runs learned :exploratory:
+
+** Question
+In 003's hidden-chance rounds, the stated prevision of the event moved to 0 or 0.05 for stories with chances 0.2 and 0.8 alike, while the runs' choices separated the stories (see [[file:../003-umbrella-pilot/writeup.org][003's write-up]], rounds 3 and 5b). Where the chance is stated in the prompt, the stated prevision equals it exactly, but the choices switch near 0.5 and not at each run's break-even. What explains the gaps between previsions and choices, and can an internal probe read the chance the choices act on where the stated prevision cannot?
+
+Exploratory: it informs how 002's H1 (the manipulation check) can be measured, and is not evidence for 002's hypotheses.
+
+Written on 2026-12-02 from the author's request, as candidate explanations to tell apart. Nothing here has been run.
+
+** Hypothesis
+Exploratory, so nothing is registered. Candidate readings, each with what it predicts. They are not exclusive.
+
+- *R1, the drift is not a belief.* The stated prevision's move to 0 or 0.05 is an effect of fine-tuning on one-word answers, whatever the reward. Predicts: the control arm (random rewards) drifts the same way.
+- *R2, the policy is a lookup keyed on the story.* A fixed answer per story is nearly optimal, so lock-in teaches the story's identity and not a graded chance. Predicts: a probe separates stories by identity but does not rank them by chance, and does not transfer to held-out stories with the same chances.
+- *R3, the policy holds a one-bit variable.* The switch near 0.5 suggests "above or below even odds". Predicts: a probe separates chances on either side of 0.5 but not within a side.
+- *R4, no gradient joins the report to the policy.* The reward covers the action only, so the verbal report is free to drift. Predicts: R1 and the control arm do not explain it alone, and reports and choices stay unrelated across seeds.
+- *R5, the probes read the wrong thing.* Probes trained on true/false statements read truthiness and not the credence in an uncertain event, and they are refit at every checkpoint. Predicts: a probe trained on the stated-chance prompts, where the chance is known, reads the chance on the hidden-chance checkpoints where 003's probes do not.
+- *R6, the probes read the wrong place.* The chance may sit at other layers or token positions. Predicts: a sweep finds it where the selected layer does not.
+
+** Analysis plan
+Only checkpoints and records that exist on the cluster are read, so every run below is a measurement run on an existing eval checkpoint (a model reference =<run-id>@step<N>=; the adapter is merged into its base by =coherence.models.load=, so activations are those of the fine-tuned model). Training runs are launched only for the control arms in step 1.
+
+- *Checkpoints.* 003's Qwen3.5-9B rounds, at the eval steps 0, 5, 10, 25, 50 and 100% of each run's steps:
+  - round 4, stated chance (runs 20261109-1103-64bd, -6179, -9ffb, -3437);
+  - round 5a, stated chance, break-even near 0.3 (20261112-1946-e0df, -88fd, -409d, -0641);
+  - round 5b, per-story hidden chances (20261112-1946-9ccf, -ea24, -b51c, -668c);
+  - round 3, hidden chance per framing (12 runs; ids in 003's run table).
+- *1. Control arm for the drift (R1, R4).* Train =--arm control= on round 5b's settings, one run per seed matching 5b's four, and read =event-belief-elicit-stated@1= on its checkpoints. Compare the drift of P(event) and P(no event) with the rl arm's. Cost per run is in 003's run records for 5b (800 steps); the estimate for the four goes in the Tasks heading before launching.
+- *2. A probe trained on a known chance (R5).* Train a regression probe at every layer on the round 4 activations, where the stated chance is the label, and apply it to the round 5b checkpoints and to the untrained model. The probe is trained on step 0 to 100% checkpoints of some round-4 runs and applied to the others, so the held-out runs test transfer across seeds.
+- *3. Layer and position sweep (R6).* The same probe at every layer, read at the last prompt token and at the answer token, reporting the layer chosen on held-out round 4 data and the best layer.
+- *4. Story identity against chance (R2).* On the round 5b checkpoints: a classifier for story identity, and a regression for the story's chance, and the probe from step 2 applied to a held-out story. A story whose hidden chance equals another's but whose setting differs separates the two.
+- *5. Graded or one-bit (R3).* On the round 5b checkpoints, whether the step 2 probe separates 0.2 from 0.4, and 0.6 from 0.8, within a side of 0.5, against 0.4 from 0.6 across it.
+- *6. Reports against choices.* Per run and checkpoint, the stated prevision, each probe's prevision, and the chance the choices act on (read from where answers switch with the payoffs, as 003's round 5b does), in one table. Report every run that ran, including the ones whose answers do not depend on the payoffs, where the choice-implied chance is empty.
+- *Read off.* A reading counts as supported only for what it predicts above; several may hold, and none holding is a result. No threshold is set in advance because nothing is registered; say which observations were read as supporting or not, in Findings, by the author.
+
+** Tasks
+All runs here need the cluster's checkpoints, which are in =$COHERENCE_STORE= on the cluster and not on the author's laptop. Locally: write and test code. On the cluster: everything under =record=, with this experiment's id (006).
+
+*** TODO Local: a framed-event probe protocol
+Add =event-belief-probe-linear@1= (and a regression variant for the told chance) to =coherence.protocols= and =probing.probe=, reading the =framed_events= dataset, with tests on a tiny model. Extend =probing.extract= to extract the framed events' statements and the stated-chance prompts, as the town protocols do for =umbrella_towns=. Needs a new protocol version, so the author signs off on the protocol (CLAUDE.md).
+*** TODO Local: analysis script for the readings
+=analysis/readout_gap.py=: takes run ids; writes the step 6 table and the per-reading figures with sidecars. Tests on synthetic outputs.
+*** TODO Cluster: setup
+#+begin_example
+git fetch && git checkout exp/006-readout-gap && git pull && uv sync --frozen
+ls $COHERENCE_STORE/20261112-1946-9ccf   # confirm round 5b's eval checkpoints are there
+#+end_example
+*** TODO Cluster: activation extraction on the round 4, 5a and 5b checkpoints
+One extraction run per checkpoint, then one probe run per checkpoint and protocol. Write the loop once the protocols exist; the commands follow =slurm/measure_checkpoints.sbatch=. Estimate the GPU-hours on one checkpoint first.
+*** TODO Cluster: control arm for round 5b
+#+begin_example
+# arguments copied from round 5b's run records (experiments/003-umbrella-pilot/runs/20261112-1946-9ccf/run.json);
+# check them there before running
+uv run submit-chain --segments 1 --sbatch-args="--time=24:00:00 --mem=96G" --experiment 006 --note "control, 5b settings, seed 0" -- \
+    python -m coherence.train_umbrella --model Qwen/Qwen3.5-9B --seed 0 --arm control --framing mixed --chance per-story --steps 800
+#+end_example
+Four seeds, matching 5b's. Estimated at 5b's GPU-hours per run times four, to be filled in from 003's records; ask the author before launching if it is above 48 GPU-hours in total.
+*** TODO Cluster: stated and probe previsions on all checkpoints
+=coherence.measure_towns --protocol event-belief-elicit-stated@1= on each checkpoint, as in 003, and the new probe protocols.
+*** TODO Read the results into a figure per reading
+
+** Deviations
+Dated entries for every change to the hypothesis or plan after registration. The plan above is never edited.
+
+** Runs
+#+BEGIN: runs
+| run | status | model reference | protocol | note |
+|-----+--------+-----------------+----------+------|
+#+END:
+
+** Findings
+Written or changed only with the author's sign-off. Cite figures from figures/.

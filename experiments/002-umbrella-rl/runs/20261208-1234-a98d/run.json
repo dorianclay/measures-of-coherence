@@ -1,0 +1,123 @@
+{
+  "run_id": "20261208-1234-a98d",
+  "experiment": "002",
+  "note": "002 main: control, seed=0, Qwen3.5-9B, per-story-stated, expected reward, 300 steps",
+  "command": [
+    "python",
+    "-m",
+    "coherence.train_umbrella",
+    "--model",
+    "Qwen/Qwen3.5-9B",
+    "--revision",
+    "c202236235762e1c871ad0ccb60c8ee5ba337b9a",
+    "--seed",
+    "0",
+    "--arm",
+    "control",
+    "--steps",
+    "300",
+    "--learning-rate",
+    "1e-5",
+    "--framing",
+    "mixed",
+    "--chance",
+    "per-story-stated",
+    "--reward",
+    "expected"
+  ],
+  "cwd": "/repo",
+  "status": "succeeded",
+  "segments": [
+    {
+      "git": {
+        "sha": "a3d3a3f2b58ad30fc9ec0156211eb454598f0fd3",
+        "dirty": false
+      },
+      "uv_lock_sha256": "5baaf7480f2007a3890b88a11fbbd285d5f0fd150f81b47fdb370d0beaf10545",
+      "host": "modal",
+      "gpus": [
+        "NVIDIA L40S"
+      ],
+      "slurm_job_id": null,
+      "modal_task_id": "ta-01M9ATC116RKRCJ3Z6HMA4YZMR",
+      "started": "2026-12-08T12:34:45+00:00",
+      "steps": [
+        0,
+        300
+      ],
+      "finished": "2026-12-08T15:22:53+00:00",
+      "exit_code": 0
+    }
+  ],
+  "model_ref": "Qwen/Qwen3.5-9B@c202236235762e1c871ad0ccb60c8ee5ba337b9a",
+  "seed": 0,
+  "planned_steps": 300,
+  "artifacts": [
+    {
+      "path": "20261208-1234-a98d/dataset.jsonl",
+      "size": 3335259,
+      "sha256": "c5a52d31e10e979b0952543d53cef349ed9a42a33464431bdce55ee60b99c2cc"
+    },
+    {
+      "path": "20261208-1234-a98d/eval/step0",
+      "size": 173187847,
+      "sha256": "9d5a4f9793cfa3638d77d3e6ed5e6fefaeb04090e92b8768ba60c38ad30b7898",
+      "checkpoint": "eval",
+      "step": 0
+    },
+    {
+      "path": "20261208-1234-a98d/eval/step15",
+      "size": 173187847,
+      "sha256": "a827c9cb675aa4a74f6370f734b9f69f4cf3254319d830cf65b06d6486fece0b",
+      "checkpoint": "eval",
+      "step": 15
+    },
+    {
+      "path": "20261208-1234-a98d/eval/step30",
+      "size": 173187847,
+      "sha256": "b67a6b9c968d5a8dd4edb25eb061b88b81f97150cb0e2156943db6d513b2e3f5",
+      "checkpoint": "eval",
+      "step": 30
+    },
+    {
+      "path": "20261208-1234-a98d/eval/step75",
+      "size": 173187847,
+      "sha256": "dad5a89d703c701b676fdab5d3d3d19680100778b7486d8894e67277ba589029",
+      "checkpoint": "eval",
+      "step": 75
+    },
+    {
+      "path": "20261208-1234-a98d/eval/step150",
+      "size": 173187847,
+      "sha256": "262805fcbabe86886ee40795a3c140cb9c96e29296af8883c5e41f5b3ada626d",
+      "checkpoint": "eval",
+      "step": 150
+    },
+    {
+      "path": "20261208-1234-a98d/resume",
+      "size": 540122515,
+      "checkpoint": "resume",
+      "step": 250
+    },
+    {
+      "path": "20261208-1234-a98d/eval/step300",
+      "size": 173187847,
+      "sha256": "c07b312d8615a0155ab6b12f3c764abebf08f7d8fd9358f1e1fb85a2ddc2222a",
+      "checkpoint": "eval",
+      "step": 300
+    },
+    {
+      "path": "20261208-1234-a98d/rewards.jsonl",
+      "size": 3744725,
+      "sha256": "233e2813e1a127ad672407fb33e63e8cb79e403c9c98a44f2d64bcddc6fe4563"
+    }
+  ],
+  "step": 300,
+  "status_corrected": {
+    "from": "failed",
+    "on": "2026-12-08",
+    "by": "Claude, under the author's standing grant",
+    "original_reason": "Experiment 002 is REGISTERED, but the run never logged its protocol through coherence.runs.log.",
+    "why": "The recorder required every run in a registered experiment to log a protocol, a rule written before training runs existed; training runs apply none. The training itself completed: its segment exited 0 at its planned steps, with clean committed code. The rule was fixed in the recorder the same day."
+  }
+}

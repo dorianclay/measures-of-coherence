@@ -40,9 +40,16 @@ def new_run_id() -> str:
 
 
 def gpus() -> list[str]:
+    """The GPUs this job may use. Slurm names them in CUDA_VISIBLE_DEVICES; nvidia-smi lists the whole node's where
+    the node doesn't isolate devices, as on n03."""
     if not shutil.which("nvidia-smi"):
         return []
-    result = subprocess.run(["nvidia-smi", "--query-gpu=name", "--format=csv,noheader"], capture_output=True, text=True)
+    visible = os.environ.get("CUDA_VISIBLE_DEVICES")
+    if visible is not None and not visible.strip():
+        return []
+    select = [f"--id={visible}"] if visible else []
+    result = subprocess.run(["nvidia-smi", "--query-gpu=name", "--format=csv,noheader", *select],
+                            capture_output=True, text=True)
     return [line.strip() for line in result.stdout.splitlines() if line.strip()]
 
 
@@ -102,7 +109,9 @@ def run_segment(experiment, run_dir: Path, run: dict, command: list[str], patch:
         (run_dir / name).write_text(patch)
     step = run.get("step", 0)
     run["segments"].append({**code_version(patch), "host": socket.gethostname(), "gpus": gpus(),
-                            "slurm_job_id": os.environ.get("SLURM_JOB_ID"), "started": now(), "steps": [step, step],
+                            "slurm_job_id": os.environ.get("SLURM_JOB_ID"),
+                            **({"modal_task_id": os.environ["MODAL_TASK_ID"]} if "MODAL_TASK_ID" in os.environ else {}),
+                            "started": now(), "steps": [step, step],
                             **({"drift": drift} if drift else {})})
     run["status"] = "running"
     runs.write(run_dir, run)
@@ -115,7 +124,9 @@ def run_segment(experiment, run_dir: Path, run: dict, command: list[str], patch:
     run = runs.read(run_dir)
     run["segments"][-1].update(finished=now(), exit_code=exit_code)
     run["status"] = status(run, exit_code)
-    missing = [name for name, key in [("model reference", "model_ref"), ("protocol", "protocol")] if key not in run]
+    # A training run (one with planned steps) applies no protocol: its measurement runs do, on its checkpoints
+    required = [("model reference", "model_ref")] + ([] if "planned_steps" in run else [("protocol", "protocol")])
+    missing = [name for name, key in required if key not in run]
     if run["status"] == "succeeded" and experiment.registered and missing:
         run["status"] = "failed"
         run["reason"] = (f"Experiment {experiment.id} is {experiment.state}, but the run never logged its "
