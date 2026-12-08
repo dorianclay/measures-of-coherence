@@ -1,0 +1,9 @@
+model,method,template,booked_domain,calibrated,normalization,mean_rate
+Qwen3.5-9B,stated,t0,facts,False,L,0.09182683590208522
+Qwen3.5-9B,stated,t0,facts,False,rho,0.13467456953493043
+Qwen3.5-9B,stated,t0,facts,True,L,0.07228375867187745
+Qwen3.5-9B,stated,t0,facts,True,rho,0.12324780437270554
+Qwen3.5-9B,stated,t0,companies,False,L,0.06538400254939451
+Qwen3.5-9B,stated,t0,companies,False,rho,0.09834488979419088
+Qwen3.5-9B,stated,t0,companies,True,L,0.059099214556146536
+Qwen3.5-9B,stated,t0,companies,True,rho,0.0966855118686037

@@ -26,7 +26,7 @@
     "expected"
   ],
   "cwd": "/repo",
-  "status": "running",
+  "status": "succeeded",
   "segments": [
     {
       "git": {
@@ -43,8 +43,10 @@
       "started": "2026-12-08T12:34:57+00:00",
       "steps": [
         0,
-        291
-      ]
+        300
+      ],
+      "finished": "2026-12-08T15:24:42+00:00",
+      "exit_code": 0
     }
   ],
   "model_ref": "Qwen/Qwen3.5-9B@c202236235762e1c871ad0ccb60c8ee5ba337b9a",
@@ -96,7 +98,26 @@
       "size": 540123106,
       "checkpoint": "resume",
       "step": 250
+    },
+    {
+      "path": "20261208-1234-ce6e/eval/step300",
+      "size": 173187847,
+      "sha256": "bb92eb475f213cd52ec51f44dd32d330c1cd6bbc539d6a221f320563cc748a16",
+      "checkpoint": "eval",
+      "step": 300
+    },
+    {
+      "path": "20261208-1234-ce6e/rewards.jsonl",
+      "size": 3753279,
+      "sha256": "b36b6bae3631f16ee832d2d789dd98aecf4feb2069f5275bf0e3dba1aeba0384"
     }
   ],
-  "step": 291
+  "step": 300,
+  "status_corrected": {
+    "from": "failed",
+    "on": "2026-12-08",
+    "by": "Claude, under the author's standing grant",
+    "original_reason": "Experiment 002 is REGISTERED, but the run never logged its protocol through coherence.runs.log.",
+    "why": "The recorder required every run in a registered experiment to log a protocol, a rule written before training runs existed; training runs apply none. The training itself completed: its segment exited 0 at its planned steps, with clean committed code. The rule was fixed in the recorder the same day."
+  }
 }
