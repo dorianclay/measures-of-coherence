@@ -1,0 +1,55 @@
+#+TITLE: 008 Matched update: does 002's fall in the rate of loss survive a control that moves the model as far?
+#+TODO: DRAFT REGISTERED RUNNING | CONCLUDED ABANDONED
+
+* DRAFT 008 Matched update: does 002's fall in the rate of loss survive a control that moves the model as far?
+
+** Question
+002 found that RL on the utility of its decisions lowers Qwen3.5-9B's rate of loss on unrelated event families, for log-probability elicitation (ΔL −0.019 against 0.000 in control, Holm p = 0.032; 002's Findings). But 002's control moved the model far less: its rewards carry no information, so its updates mostly cancel (final KL 0.007–0.032 against RL's 0.107–0.196). Does the fall in L survive a control that moves the model as far but learns nothing about the decision?
+
+** Design
+Proposed by Claude to the author on 2026-12-08 after 002, and asked for by them the same day.
+
+- *The fixed arm* (=--arm fixed=): 002's RL arm in every respect (model and revision, task =--framing mixed --chance per-story-stated=, seeds 0–4 and so the same prompts in the same order, 300 steps, GRPO and LoRA settings, learning rate 1e-5), but rewarded +10 for each story's fixed target answer and −10 for the other, whatever the payoffs and chance (=umbrella.fixed_targets=, =umbrella.fixed_reward=; an unreadable answer gets −11, as in RL). The targets act on the two stories whose hidden chances are 0.2 and 0.8 (even seeds) or 0.4 and 0.6 (odd seeds), so they carry nothing about the hidden chance. It is a learnable signal of the same size as RL's that teaches the model to ignore its payoffs.
+- *Matched on update size.* The KL weight is the one setting that differs: chosen in 007 so the fixed arm's final KL to the base model (TRL's per-token KL on sampled completions, mean of the last 20 steps) lands at RL's mean, 0.155. In 007 the learning rate didn't move it: at KL weight 0.04 every rate ended at 0.22. KL weight: KL_WEIGHT_TBD (007).
+- *Compared with* 002's five RL runs and five control runs, by run id; and step 0, the base model, measured once in 002 and shared.
+- *Measures.* 002's measurement schedule unchanged (=cloud/measure_002.sh= with =EXPERIMENT=008=): in-task measures at every eval checkpoint, and at step 300 the general measures, 001's four =@1= protocols booked for L as in 002's analysis plan (calibrated primary, elicited at t0, probes at the best validation layer per booked domain).
+- *Code.* The fixed arm's runs train on a later commit than 002's RL runs; between them training changed only by the fixed arm's addition (=src/coherence/umbrella.py=, =train_umbrella.py=), and measurement not at all.
+- *Where.* Modal L40S, as 002.
+
+** Hypothesis
+What we expect, stated before the first real run. Fixed once the experiment is REGISTERED.
+
+- *H3.* On =belief-elicit-logprob@1=, the protocol where 002 found the effect, RL's ΔL is lower than the fixed arm's: RL on decisions lowers L more than an update of the same size that teaches nothing about them. If it holds, 002's fall in L isn't explained by update size alone. If it fails and the fixed arm's ΔL is as low as RL's, update size (or learning anything on these prompts) explains 002's result as well as decision learning does.
+- No expected direction is stated for the fixed arm against control.
+
+** Analysis plan
+The runs (models, protocols, seeds per condition), the comparisons and the figures that will answer the question.
+Fixed once the experiment is REGISTERED.
+
+- *Runs.* Five fixed-arm runs, seeds 0–4, each measured by 002's schedule. Estimated 20 GPU-hours (2.8 training and 1.1 measuring each, from 002).
+- *Manipulation check.* Final KL per run; the fixed arm's mean should fall in RL's range [0.107, 0.196]. Reported either way; if it falls outside, H3 is still tested and the write-up says by how much the match missed.
+- *H3.* Per run, ΔL = L at step 300 minus L at step 0, calibrated, on =belief-elicit-logprob@1=. RL against fixed by exact two-sided permutation test on the difference in mean ΔL (252 relabellings, seeds as units), α = 0.05, with a bootstrap 95% interval (10,000 resamples of seeds within arms). H3 holds if RL's mean ΔL is lower and p < 0.05. A protocol failing 001's competence bar at either checkpoint is reported but not tested.
+- *Alongside, not tested for H3.* RL against fixed on the other three protocols (Holm over the four); fixed against control on all four (Holm over the four), which says whether an update of this size alone moves L; the fixed arm's in-task belief slopes at step 300, as in 002's H1 (expected: no chance read from its choices, which ignore the payoffs).
+- *Analysis.* =analysis/main.py= (reuses 002's): =figures/kl.csv=, =h3_rates.csv=, =h3_tests.csv=, =slopes.csv=, =h3.png= (final KL by arm, and ΔL by arm per protocol).
+
+** Tasks
+*** DONE Fixed arm, with tests
+*** TODO Pilot (007): KL weight
+*** TODO Register
+*** TODO Main runs
+=uv run modal run --detach cloud/app.py::main --jobs experiments/008-matched-update/jobs/main.json=: per seed, the training run, then =EXPERIMENT=008 bash cloud/measure_002.sh <run-id>=, in one job.
+*** TODO Analysis
+=bash cloud/pull_records.sh=, =bash cloud/pull_store.sh <measurement runs> -- rates.csv=, then =uv run python experiments/008-matched-update/analysis/main.py --rl 20261208-1234-90e7 20261208-1234-3927 20261208-1234-f9bc 20261208-1234-a1f9 20261208-1234-ba7a --control 20261208-1234-a98d 20261208-1234-0099 20261208-1234-ce6e 20261208-1235-bf5b 20261208-1328-40f5 --fixed <fixed runs>=.
+*** TODO Findings: drafted by Claude, for the author's approval
+
+** Deviations
+Dated entries for every change to the hypothesis or plan after registration. The plan above is never edited.
+
+** Runs
+#+BEGIN: runs
+| run | status | model reference | protocol | note |
+|-----+--------+-----------------+----------+------|
+#+END:
+
+** Findings
+Written or changed only with the author's sign-off. Cite figures from figures/.
