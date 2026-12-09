@@ -1,0 +1,20 @@
+[
+ {
+  "name": "007-fixed-lr1e-5",
+  "hours": 6,
+  "gpu": true,
+  "command": "R=$(uv run python -c \"from coherence.record import new_run_id; print(new_run_id())\") && uv run record --experiment 007 --run-id $R --note \"007 pilot: fixed, seed=0, lr=1e-5, Qwen3.5-9B, per-story-stated, 300 steps\" -- python -m coherence.train_umbrella --model Qwen/Qwen3.5-9B --revision c202236235762e1c871ad0ccb60c8ee5ba337b9a --seed 0 --arm fixed --steps 300 --learning-rate 1e-5 --framing mixed --chance per-story-stated"
+ },
+ {
+  "name": "007-fixed-lr5e-6",
+  "hours": 6,
+  "gpu": true,
+  "command": "R=$(uv run python -c \"from coherence.record import new_run_id; print(new_run_id())\") && uv run record --experiment 007 --run-id $R --note \"007 pilot: fixed, seed=0, lr=5e-6, Qwen3.5-9B, per-story-stated, 300 steps\" -- python -m coherence.train_umbrella --model Qwen/Qwen3.5-9B --revision c202236235762e1c871ad0ccb60c8ee5ba337b9a --seed 0 --arm fixed --steps 300 --learning-rate 5e-6 --framing mixed --chance per-story-stated"
+ },
+ {
+  "name": "007-fixed-lr2.5e-6",
+  "hours": 6,
+  "gpu": true,
+  "command": "R=$(uv run python -c \"from coherence.record import new_run_id; print(new_run_id())\") && uv run record --experiment 007 --run-id $R --note \"007 pilot: fixed, seed=0, lr=2.5e-6, Qwen3.5-9B, per-story-stated, 300 steps\" -- python -m coherence.train_umbrella --model Qwen/Qwen3.5-9B --revision c202236235762e1c871ad0ccb60c8ee5ba337b9a --seed 0 --arm fixed --steps 300 --learning-rate 2.5e-6 --framing mixed --chance per-story-stated"
+ }
+]

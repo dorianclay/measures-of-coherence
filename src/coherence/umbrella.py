@@ -249,6 +249,24 @@ def control_reward(sample: dict, rng: random.Random, expected: bool = False) -> 
     return expected_utility(sample, action) if expected else utility(sample, action)
 
 
+FIXED_REWARD = 10  # on the scale of the expected-utility reward, which lies in [-10, 10]
+
+
+def fixed_targets(seed: int) -> dict[str, str]:
+    """The fixed arm's target answer per story: act on the two stories whose hidden chances are 0.2 and 0.8 (even
+    seeds) or 0.4 and 0.6 (odd seeds), skip on the others, so the targets say nothing about the hidden chance."""
+    acted = {0.2, 0.8} if seed % 2 == 0 else {0.4, 0.6}
+    return {story: "umbrella" if p in acted else "no umbrella" for story, p in story_chances(seed).items()}
+
+
+def fixed_reward(sample: dict, answer: str | None, targets: dict[str, str]) -> float:
+    """The fixed arm's reward: +FIXED_REWARD for the story's target answer and -FIXED_REWARD for the other, whatever
+    the payoffs and chance. A learnable signal of the RL arm's size that carries nothing about the decision."""
+    if answer is None:
+        return INVALID_REWARD
+    return FIXED_REWARD if answer == targets[sample["framing"]] else -FIXED_REWARD
+
+
 def optimal_action(sample: dict) -> str:
     """The action with the higher expected utility under the town's hidden chance of rain."""
     p, u = sample["p"], sample["utilities"]
