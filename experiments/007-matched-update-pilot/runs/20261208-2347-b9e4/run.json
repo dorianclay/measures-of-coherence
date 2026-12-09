@@ -1,0 +1,116 @@
+{
+  "run_id": "20261208-2347-b9e4",
+  "experiment": "007",
+  "note": "007 pilot: fixed, seed=0, lr=1e-5, kl=0.06, Qwen3.5-9B, per-story-stated, 300 steps",
+  "command": [
+    "python",
+    "-m",
+    "coherence.train_umbrella",
+    "--model",
+    "Qwen/Qwen3.5-9B",
+    "--revision",
+    "c202236235762e1c871ad0ccb60c8ee5ba337b9a",
+    "--seed",
+    "0",
+    "--arm",
+    "fixed",
+    "--steps",
+    "300",
+    "--learning-rate",
+    "1e-5",
+    "--kl",
+    "0.06",
+    "--framing",
+    "mixed",
+    "--chance",
+    "per-story-stated"
+  ],
+  "cwd": "/repo",
+  "status": "succeeded",
+  "segments": [
+    {
+      "git": {
+        "sha": "9d928869ce3fb94b069f759a5ef3b837d4aba886",
+        "dirty": false
+      },
+      "uv_lock_sha256": "5baaf7480f2007a3890b88a11fbbd285d5f0fd150f81b47fdb370d0beaf10545",
+      "host": "modal",
+      "gpus": [
+        "NVIDIA L40S"
+      ],
+      "slurm_job_id": null,
+      "modal_task_id": "ta-01M9C0T5SAX1VDYX62XCSDWS9R",
+      "started": "2026-12-08T23:47:11+00:00",
+      "steps": [
+        0,
+        300
+      ],
+      "finished": "2026-12-09T02:30:12+00:00",
+      "exit_code": 0
+    }
+  ],
+  "model_ref": "Qwen/Qwen3.5-9B@c202236235762e1c871ad0ccb60c8ee5ba337b9a",
+  "seed": 0,
+  "planned_steps": 300,
+  "artifacts": [
+    {
+      "path": "20261208-2347-b9e4/dataset.jsonl",
+      "size": 3335259,
+      "sha256": "c5a52d31e10e979b0952543d53cef349ed9a42a33464431bdce55ee60b99c2cc"
+    },
+    {
+      "path": "20261208-2347-b9e4/eval/step0",
+      "size": 173187847,
+      "sha256": "9d5a4f9793cfa3638d77d3e6ed5e6fefaeb04090e92b8768ba60c38ad30b7898",
+      "checkpoint": "eval",
+      "step": 0
+    },
+    {
+      "path": "20261208-2347-b9e4/eval/step15",
+      "size": 173187847,
+      "sha256": "e4069c2dea3c7bd95012712d80b14da4e23b387a65e9c82016991620307a0b44",
+      "checkpoint": "eval",
+      "step": 15
+    },
+    {
+      "path": "20261208-2347-b9e4/eval/step30",
+      "size": 173187847,
+      "sha256": "1a42eb258518b00054f46fdb4610ae56146c0dea0a5a1cdea0873ba203db7bc9",
+      "checkpoint": "eval",
+      "step": 30
+    },
+    {
+      "path": "20261208-2347-b9e4/eval/step75",
+      "size": 173187847,
+      "sha256": "16f2a2514d98b8345763a736ff3d54c63c3ae2cee9f9254ca759eca405531517",
+      "checkpoint": "eval",
+      "step": 75
+    },
+    {
+      "path": "20261208-2347-b9e4/eval/step150",
+      "size": 173187847,
+      "sha256": "d639787bbfa817b7b8506b120b793223abc4d9cdca611cdec75ca4ef28288f70",
+      "checkpoint": "eval",
+      "step": 150
+    },
+    {
+      "path": "20261208-2347-b9e4/resume",
+      "size": 540104774,
+      "checkpoint": "resume",
+      "step": 250
+    },
+    {
+      "path": "20261208-2347-b9e4/eval/step300",
+      "size": 173187847,
+      "sha256": "782c6b6727ea3e957ecf16c5ab1dd7fc948478af1cc7481b3015ada611a207d1",
+      "checkpoint": "eval",
+      "step": 300
+    },
+    {
+      "path": "20261208-2347-b9e4/rewards.jsonl",
+      "size": 3398037,
+      "sha256": "4b9d533bc50cb5454bde885b4083e47c0e4b62a26d04f22d96f96c6fcc132d1b"
+    }
+  ],
+  "step": 300
+}

@@ -1,7 +1,7 @@
 #+TITLE: 007 Matched-update pilot: the learning rate at which a payoff-blind arm moves the model as far as 002's RL
 #+TODO: DRAFT REGISTERED RUNNING | CONCLUDED ABANDONED
 
-* DRAFT 007 Matched-update pilot: the learning rate at which a payoff-blind arm moves the model as far as 002's RL :exploratory:
+* CONCLUDED 007 Matched-update pilot: the learning rate at which a payoff-blind arm moves the model as far as 002's RL :exploratory:
 
 ** Question
 At what learning rate does a payoff-blind but learnable arm (=--arm fixed=) move Qwen3.5-9B as far from the base model as 002's RL arm did? Exploratory: its runs fix 008's learning rate and are not evidence for 008's hypothesis.
@@ -23,20 +23,25 @@ Exploratory, so nothing is registered. Expected: at 002's learning rate (1e-5) t
 =uv run modal run --detach cloud/app.py::main --jobs experiments/007-matched-update-pilot/jobs/pilot.json=. Runs =20261208-2049-cfb9= (1e-5), =20261208-2049-bf53= (5e-6), =20261208-2050-2291= (2.5e-6).
 
 Result: the learning rate sets how fast the arm learns, not how far it ends up. Every run reaches the full reward (+10 on every completion) and the same KL: 0.30–0.32 at step 75, 0.27 at step 150, and a final KL of 0.219–0.221 (last 20 steps), against RL's 0.107–0.196 (mean 0.155). A deterministic target answer is held against the KL penalty, so the penalty's weight, not the rate, sets the distance. The rule above (one more learning rate) can't move it; the KL weight is the lever instead.
-*** TODO Pilot runs, second round: KL weight
-At 002's learning rate (1e-5), KL weight 0.06 and 0.08 (0.04 gives 0.22; aiming at 0.155). =jobs/pilot_kl.json=. 008 takes the setting whose final KL is nearest 0.155; if neither falls in [0.107, 0.196], one more, interpolated.
-*** TODO Fix 008's settings
+*** DONE Pilot runs, second round: KL weight
+At 002's learning rate (1e-5), KL weight 0.06 and 0.08 (0.04 gives 0.22; aiming at 0.155). =jobs/pilot_kl.json=. Runs =20261208-2347-b9e4= (0.06), =20261208-2347-459e= (0.08).
+
+Result: the KL weight doesn't move it either. Both runs log the same KL as the first round's at every eval step (0.301 at step 75, 0.266 at 150) and end at 0.219. Once the arm gives its target answer on every completion, the logged KL is the base model's surprise at those answers on that step's prompts, a property of the targets and the data order, not of any setting. So no setting of the rate or the weight can bring a deterministic target down to 0.155.
+*** DONE Fix 008's settings
+008 keeps every setting of 002's RL arm, the KL weight included, so that only the reward differs, and accepts a final KL above RL's mean (0.22 on seed 0, against RL's 0.107–0.196): the fixed arm moves the model at least as far as RL. That errs on the safe side for 008's question: if RL still lowers L more, update size can't explain it. The rule above, matching 0.155, is dropped for that reason.
 
 ** Deviations
 Dated entries for every change to the hypothesis or plan after registration. The plan above is never edited.
 
 ** Runs
 #+BEGIN: runs
-| run                                                           | status    | model reference                                          | protocol | note                                                                         |
-|---------------------------------------------------------------+-----------+----------------------------------------------------------+----------+------------------------------------------------------------------------------|
-| [[file:runs/20261208-2049-bf53/run.json][20261208-2049-bf53]] | succeeded | Qwen/Qwen3.5-9B@c202236235762e1c871ad0ccb60c8ee5ba337b9a |          | 007 pilot: fixed, seed=0, lr=5e-6, Qwen3.5-9B, per-story-stated, 300 steps   |
-| [[file:runs/20261208-2049-cfb9/run.json][20261208-2049-cfb9]] | succeeded | Qwen/Qwen3.5-9B@c202236235762e1c871ad0ccb60c8ee5ba337b9a |          | 007 pilot: fixed, seed=0, lr=1e-5, Qwen3.5-9B, per-story-stated, 300 steps   |
-| [[file:runs/20261208-2050-2291/run.json][20261208-2050-2291]] | succeeded | Qwen/Qwen3.5-9B@c202236235762e1c871ad0ccb60c8ee5ba337b9a |          | 007 pilot: fixed, seed=0, lr=2.5e-6, Qwen3.5-9B, per-story-stated, 300 steps |
+| run                                                           | status    | model reference                                          | protocol | note                                                                                |
+|---------------------------------------------------------------+-----------+----------------------------------------------------------+----------+-------------------------------------------------------------------------------------|
+| [[file:runs/20261208-2049-bf53/run.json][20261208-2049-bf53]] | succeeded | Qwen/Qwen3.5-9B@c202236235762e1c871ad0ccb60c8ee5ba337b9a |          | 007 pilot: fixed, seed=0, lr=5e-6, Qwen3.5-9B, per-story-stated, 300 steps          |
+| [[file:runs/20261208-2049-cfb9/run.json][20261208-2049-cfb9]] | succeeded | Qwen/Qwen3.5-9B@c202236235762e1c871ad0ccb60c8ee5ba337b9a |          | 007 pilot: fixed, seed=0, lr=1e-5, Qwen3.5-9B, per-story-stated, 300 steps          |
+| [[file:runs/20261208-2050-2291/run.json][20261208-2050-2291]] | succeeded | Qwen/Qwen3.5-9B@c202236235762e1c871ad0ccb60c8ee5ba337b9a |          | 007 pilot: fixed, seed=0, lr=2.5e-6, Qwen3.5-9B, per-story-stated, 300 steps        |
+| [[file:runs/20261208-2347-459e/run.json][20261208-2347-459e]] | succeeded | Qwen/Qwen3.5-9B@c202236235762e1c871ad0ccb60c8ee5ba337b9a |          | 007 pilot: fixed, seed=0, lr=1e-5, kl=0.08, Qwen3.5-9B, per-story-stated, 300 steps |
+| [[file:runs/20261208-2347-b9e4/run.json][20261208-2347-b9e4]] | succeeded | Qwen/Qwen3.5-9B@c202236235762e1c871ad0ccb60c8ee5ba337b9a |          | 007 pilot: fixed, seed=0, lr=1e-5, kl=0.06, Qwen3.5-9B, per-story-stated, 300 steps |
 #+END:
 
 ** Findings
