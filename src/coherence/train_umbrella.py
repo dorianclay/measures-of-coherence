@@ -10,7 +10,8 @@ and at each --eval-fractions of the steps ($RUN_STORE/eval/step<N>, model refere
 after which the command exits 0 and the next segment continues from it.
 
 The rl arm is rewarded with the utility of its answer in the drawn weather (or, with --reward expected, its expected
-utility under the chance); the control arm with the same reward of a random action, whatever it answered.
+utility under the chance); the control arm with the same reward of a random action, whatever it answered; the fixed
+arm (experiments 007/008) with +/-10 for each story's fixed target answer, whatever the payoffs and chance.
 """
 
 import argparse
@@ -94,6 +95,8 @@ class Segment(TrainerCallback):
 
 
 def reward_function(samples: list[dict], arm: str, seed: int, log_path: Path, expected: bool = False):
+    targets = umbrella.fixed_targets(seed) if arm == "fixed" else None
+
     def reward(prompts, completions, index, trainer_state, **kwargs):
         rewards, seen = [], {}
         with open(log_path, "a") as log:
@@ -103,6 +106,8 @@ def reward_function(samples: list[dict], arm: str, seed: int, log_path: Path, ex
                 k = seen[i] = seen.get(i, -1) + 1
                 if arm == "rl":
                     r = umbrella.reward(samples[i], answer, expected)
+                elif arm == "fixed":
+                    r = umbrella.fixed_reward(samples[i], answer, targets)
                 else:
                     r = umbrella.control_reward(samples[i], random.Random(f"control-{seed}-{i}-{k}"), expected)
                 rewards.append(float(r))
@@ -118,7 +123,9 @@ def main(argv=None):
     parser.add_argument("--model", required=True, help="Hugging Face id or local path of the base model.")
     parser.add_argument("--revision", help="Hugging Face revision; default: the latest.")
     parser.add_argument("--seed", type=int, required=True)
-    parser.add_argument("--arm", choices=["rl", "control"], required=True)
+    parser.add_argument("--arm", choices=["rl", "control", "fixed"], required=True,
+                        help="rl: the answer's utility; control: a random action's; fixed: +/-10 for each story's "
+                             "fixed target answer (umbrella.fixed_targets), payoff- and chance-blind.")
     parser.add_argument("--framing", choices=umbrella.FRAMING_CONDITIONS,
                         help="The framed task, in this condition, instead of the towns.")
     parser.add_argument("--chance", choices=umbrella.CHANCES, default="hidden",
@@ -146,6 +153,8 @@ def main(argv=None):
 
     if args.chance == "stated" and not args.framing:
         parser.error("--chance stated needs --framing")
+    if args.arm == "fixed" and args.chance not in ("per-story", "per-story-stated"):
+        parser.error("--arm fixed needs a per-story --chance")
     if args.chance in ("per-story", "per-story-stated") and args.framing != "mixed":
         parser.error(f"--chance {args.chance} needs --framing mixed")
     store = Path(os.environ.get("RUN_STORE") or args.output or parser.error("run under `record`, or give --output"))

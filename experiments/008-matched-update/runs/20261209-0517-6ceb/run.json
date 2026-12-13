@@ -1,0 +1,40 @@
+{
+  "run_id": "20261209-0517-6ceb",
+  "experiment": "008",
+  "note": "event-chance-probe-ridge@1 on 20261209-0233-b347@step15",
+  "command": [
+    "python",
+    "-m",
+    "probing.event_chance",
+    "--model",
+    "20261209-0233-b347@step15",
+    "--protocol",
+    "event-chance-probe-ridge@1"
+  ],
+  "cwd": "/repo",
+  "status": "succeeded",
+  "segments": [
+    {
+      "git": {
+        "sha": "0927be2bbfb88dc119482638266ed231e88a530f",
+        "dirty": false
+      },
+      "uv_lock_sha256": "5baaf7480f2007a3890b88a11fbbd285d5f0fd150f81b47fdb370d0beaf10545",
+      "host": "modal",
+      "gpus": [
+        "NVIDIA L40S"
+      ],
+      "slurm_job_id": null,
+      "modal_task_id": "ta-01M9CAAAXBH9YSBY6QVE23YW5R",
+      "started": "2026-12-09T05:17:57+00:00",
+      "steps": [
+        0,
+        0
+      ],
+      "finished": "2026-12-09T05:18:27+00:00",
+      "exit_code": 0
+    }
+  ],
+  "model_ref": "20261209-0233-b347@step15",
+  "protocol": "event-chance-probe-ridge@1"
+}

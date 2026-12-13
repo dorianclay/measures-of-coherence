@@ -155,3 +155,18 @@ def test_a_run_can_be_rewarded_with_the_expected_utility_of_its_answer(tmp_path,
     samples = {s["index"]: s for s in map(json.loads, (store / "dataset.jsonl").read_text().splitlines())}
     for entry in reward_log(repo, run):
         assert entry["reward"] == pytest.approx(umbrella.reward(samples[entry["index"]], entry["answer"], expected=True))
+
+
+def test_a_fixed_arm_run_is_rewarded_for_each_storys_target_answer(tmp_path, model):
+    repo = make_repo(tmp_path)
+
+    result = record(repo, "--experiment", "002", *train_command(model, "--framing", "mixed", "--chance",
+                                                                "per-story-stated", arm="fixed"))
+
+    assert result.returncode == 0, result.stderr
+    run = read_run(repo)
+    store = repo.parent / "store" / run["run_id"]
+    samples = {s["index"]: s for s in map(json.loads, (store / "dataset.jsonl").read_text().splitlines())}
+    targets = umbrella.fixed_targets(0)
+    for entry in reward_log(repo, run):
+        assert entry["reward"] == umbrella.fixed_reward(samples[entry["index"]], entry["answer"], targets)
